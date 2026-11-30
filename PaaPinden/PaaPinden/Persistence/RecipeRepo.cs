@@ -2,25 +2,26 @@
 
 namespace PaaPinden.Persistence
 {
-    public class RecipeRepo
+    public class RecipeRepo : IRecipeRepo
     {
         private List<Recipe> listOfRecipes;
 
-        public async Task GetAllRecipesAsync()
-        {
-            throw new NotImplementedException();
-        }
-        
-        public async Task GetRecipeByIdAsync(int id)
+        public Task CreateRecipeAsync(Recipe recipe)
         {
             throw new NotImplementedException();
         }
 
-        public async Task CreateRecipeAsync(Recipe recipe)
+        public Task DeleteRecipeAsync(Recipe recipe)
         {
             throw new NotImplementedException();
         }
-        public async Task DeleteRecipeAsync(Recipe recipe)
+
+        public Task<List<Recipe>> GetAllRecipesAsync()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<Recipe> GetRecipeByIdAsync(int id)
         {
             throw new NotImplementedException();
         }

@@ -32,6 +32,10 @@ namespace PaaPinden
             builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
             builder.Services.AddScoped<IFileUploadService, FileUploadService>();
             builder.Services.AddScoped<IPindService, PindService>();
+            builder.Services.AddScoped<IPindRepo, PindRepo>();
+            builder.Services.AddScoped<IUserRepo, UserRepo>();
+            builder.Services.AddScoped<IProjectRepo, ProjectRepo>();
+            builder.Services.AddScoped<IRecipeRepo, RecipeRepo>();
 
             builder.Services.AddAuthorization();
 

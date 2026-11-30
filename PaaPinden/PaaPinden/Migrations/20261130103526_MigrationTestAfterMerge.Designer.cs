@@ -12,8 +12,8 @@ using PaaPinden.Data;
 namespace PaaPinden.Migrations
 {
     [DbContext(typeof(PaaPindenContext))]
-    [Migration("20261117154855_updated-init")]
-    partial class updatedinit
+    [Migration("20261130103526_MigrationTestAfterMerge")]
+    partial class MigrationTestAfterMerge
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,21 @@ namespace PaaPinden.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("ApplicationUserPind", b =>
+                {
+                    b.Property<string>("LikedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("LikedPindsId")
+                        .HasColumnType("int");
+
+                    b.HasKey("LikedById", "LikedPindsId");
+
+                    b.HasIndex("LikedPindsId");
+
+                    b.ToTable("PindLikes", (string)null);
+                });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
@@ -201,11 +216,23 @@ namespace PaaPinden.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
@@ -236,7 +263,6 @@ namespace PaaPinden.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("UserName")
-                        .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
@@ -261,6 +287,9 @@ namespace PaaPinden.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
@@ -275,6 +304,8 @@ namespace PaaPinden.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("PindId");
 
@@ -327,16 +358,12 @@ namespace PaaPinden.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("Category")
-                        .IsRequired()
+                    b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Like")
-                        .HasColumnType("int");
-
-                    b.Property<byte[]>("MediaType")
+                    b.Property<string>("MediaPath")
                         .IsRequired()
-                        .HasColumnType("varbinary(max)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("PostDate")
                         .HasColumnType("datetime2");
@@ -428,6 +455,21 @@ namespace PaaPinden.Migrations
                     b.HasIndex("ApplicationUserId");
 
                     b.ToTable("Recipes");
+                });
+
+            modelBuilder.Entity("ApplicationUserPind", b =>
+                {
+                    b.HasOne("PaaPinden.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("LikedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PaaPinden.Models.Pind", null)
+                        .WithMany()
+                        .HasForeignKey("LikedPindsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -534,6 +576,10 @@ namespace PaaPinden.Migrations
 
             modelBuilder.Entity("PaaPinden.Models.Comment", b =>
                 {
+                    b.HasOne("PaaPinden.Data.ApplicationUser", "ApplicationUser")
+                        .WithMany()
+                        .HasForeignKey("ApplicationUserId");
+
                     b.HasOne("PaaPinden.Models.Pind", "Pind")
                         .WithMany("Comments")
                         .HasForeignKey("PindId");
@@ -541,6 +587,8 @@ namespace PaaPinden.Migrations
                     b.HasOne("PaaPinden.Models.Recipe", "Recipe")
                         .WithMany("Comments")
                         .HasForeignKey("RecipeId");
+
+                    b.Navigation("ApplicationUser");
 
                     b.Navigation("Pind");
 
@@ -552,7 +600,7 @@ namespace PaaPinden.Migrations
                     b.HasOne("PaaPinden.Data.ApplicationUser", "ApplicationUser")
                         .WithMany("Pinds")
                         .HasForeignKey("ApplicationUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("ApplicationUser");

@@ -257,3 +257,14 @@ main {
         color: #8c7970;
         opacity: 0.9;
     }
+    margin: 0; 
+}
+.category-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.category-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(72, 42, 37, 0.10);
+
+}

@@ -1,10 +1,12 @@
-using PaaPinden.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
-using PaaPinden.Components.Account;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
+using PaaPinden.Components;
+using PaaPinden.Components.Account;
 using PaaPinden.Data;
 using PaaPinden.Persistence;
+using PaaPinden.Services;
 
 namespace PaaPinden
 {
@@ -20,12 +22,16 @@ namespace PaaPinden
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
             // Add services to the container.
-            builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+            builder.Services.AddRazorComponents()
+                .AddInteractiveServerComponents();
 
             builder.Services.AddCascadingAuthenticationState();
 
             builder.Services.AddScoped<IdentityRedirectManager>();
-            builder.Services.AddScoped<IUserRepo, UserRepo>();
+            builder.Services.AddScoped<IPindRepo, PindRepo>();
+            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+            builder.Services.AddScoped<IFileUploadService, FileUploadService>();
+            builder.Services.AddScoped<IPindService, PindService>();
 
             builder.Services.AddAuthorization();
 
@@ -64,7 +70,17 @@ namespace PaaPinden
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
             app.UseHttpsRedirection();
 
+
+            app.UseAuthentication();
+            app.UseAuthorization();
+
             app.UseAntiforgery();
+            Directory.CreateDirectory("C:\\Pind-Files");
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider("C:\\Pind-Files"),
+                RequestPath = "/pind-files"
+            });
 
             app.MapStaticAssets();
             app.MapRazorComponents<App>()

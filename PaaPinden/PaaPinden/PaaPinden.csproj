@@ -36,6 +36,7 @@
   <ItemGroup>
     <Folder Include="Services\" />
     <Folder Include="wwwroot\ProfilePictures\" />
+    <Folder Include="wwwroot\Content\Images\" />
   </ItemGroup>
 
 </Project>

@@ -5,6 +5,7 @@ using PaaPinden.Components.Account;
 using Microsoft.EntityFrameworkCore;
 using PaaPinden.Data;
 using PaaPinden.Persistence;
+using PaaPinden.Service;
 
 namespace PaaPinden
 {
@@ -25,8 +26,11 @@ namespace PaaPinden
             builder.Services.AddCascadingAuthenticationState();
 
             builder.Services.AddScoped<IdentityRedirectManager>();
+            
             builder.Services.AddScoped<IUserRepo, UserRepo>();
             builder.Services.AddScoped<IFollowRepo, FollowRepo>();
+
+            builder.Services.AddScoped<IFollowService, FollowService>();
 
             builder.Services.AddAuthorization();
 

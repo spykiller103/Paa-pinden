@@ -1,10 +1,26 @@
 ﻿using PaaPinden.Data;
+using PaaPinden.Models;
 
 namespace PaaPinden.Persistence
 {
     public class FollowRepo : IFollowRepo
     {
-        public Task FollowAsync(ApplicationUser user, ApplicationUser userToFollow)
+        private readonly PaaPindenContext _context;
+
+        public FollowRepo(PaaPindenContext context)
+        {
+            _context = context;
+        }
+        public async Task AddFollowAsync(ApplicationUser currentUser, ApplicationUser userToFollow)
+        {
+            Follow follow = new Follow(currentUser, userToFollow);
+
+            _context.Follows.Add(follow);
+
+            await _context.SaveChangesAsync();
+
+        }
+        public Task RemoveFollowAsync(ApplicationUser user, ApplicationUser userToUnfollow)
         {
             throw new NotImplementedException();
         }
@@ -15,11 +31,6 @@ namespace PaaPinden.Persistence
         }
 
         public Task<List<ApplicationUser>> GetFollowingAsync(ApplicationUser user)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task UnfollowAsync(ApplicationUser user, ApplicationUser userToUnfollow)
         {
             throw new NotImplementedException();
         }

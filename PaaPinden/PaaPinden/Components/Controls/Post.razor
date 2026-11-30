@@ -1,9 +1,11 @@
-﻿@using Microsoft.AspNetCore.Identity
+﻿@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Identity
 
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager NavigationManager
 @inject UserManager<ApplicationUser> UserManager
-@inject IFollowRepo followRepo
+@inject IFollowService followService
 
 <div class="post-card">
 
@@ -57,16 +59,18 @@
 </div>
 
 @code {
+    [EditorRequired]
     [Parameter]
-    public string FollowingUserId { get; set; }
+    public string PostingUserId { get; set; }
 
+    private bool Following { get; set; }
 
     private async Task Follow()
     {
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        string? userId = UserManager.GetUserId(authState.User);
+        string? currentUserId = UserManager.GetUserId(authState.User);
 
-
-        followRepo.FollowAsync(userId);
+        if (currentUserId != null)
+            await followService.FollowAsync(currentUserId, PostingUserId);
     }
 }

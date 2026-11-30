@@ -4,6 +4,14 @@ namespace PaaPinden.Models
 {
     public class Follow
     {
+        public Follow()
+        {
+        }
+        public Follow(ApplicationUser user, ApplicationUser userToFollow)
+        {
+            FollowerUserId = user.Id;
+            FollowingUserId = userToFollow.Id;
+        }
         public int Id { get; set; }
 
         public string FollowerUserId { get; set; }

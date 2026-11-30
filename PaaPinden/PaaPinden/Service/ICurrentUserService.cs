@@ -1,4 +1,4 @@
-﻿namespace PaaPinden.Services
+﻿namespace PaaPinden.Service
 {
     public interface ICurrentUserService
     {

@@ -6,7 +6,7 @@ using PaaPinden.Components;
 using PaaPinden.Components.Account;
 using PaaPinden.Data;
 using PaaPinden.Persistence;
-using PaaPinden.Services;
+using PaaPinden.Service;
 
 namespace PaaPinden
 {

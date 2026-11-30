@@ -2,7 +2,7 @@
 using PaaPinden.Models;
 using PaaPinden.Persistence;
 
-namespace PaaPinden.Services
+namespace PaaPinden.Service
 {
     public class PindService : IPindService
     {

@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components.Authorization;
 using System.Security.Claims;
 
-namespace PaaPinden.Services
+namespace PaaPinden.Service
 {
     public class CurrentUserService : ICurrentUserService
     {

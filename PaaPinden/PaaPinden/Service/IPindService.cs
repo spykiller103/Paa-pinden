@@ -1,6 +1,6 @@
 ﻿using PaaPinden.DTO;
 using PaaPinden.Models;
-namespace PaaPinden.Services
+namespace PaaPinden.Service
 {
     public interface IPindService
     {

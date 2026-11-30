@@ -13,8 +13,6 @@ namespace PaaPinden.Models
         
         public string? Description {  get; set; }
 
-        public string MediaType { get; set; }
-        public string Category { get; set; }
         public DateTime PostDate { get; set; }
 
         public string ApplicationUserId { get; set; }

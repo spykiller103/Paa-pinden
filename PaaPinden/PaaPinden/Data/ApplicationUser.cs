@@ -19,4 +19,6 @@ public class ApplicationUser : IdentityUser
     public List<Project> Projects { get; set; } = new();
     public List<Pind> Pinds { get; set; } = new();
     public List<Recipe> Recipes { get; set; } = new();
+    public List<Follow> Followers { get; set; } = new();
+    public List<Follow> Following { get; set; } = new();
 }

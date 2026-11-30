@@ -100,7 +100,7 @@
         NavigationManager.LocationChanged += OnLocationChanged;
 
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var userId = UserManager.GetUserId(authState.User);
+        string? userId = UserManager.GetUserId(authState.User);
 
         if (userId != null)
         {

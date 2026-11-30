@@ -26,6 +26,7 @@ namespace PaaPinden
 
             builder.Services.AddScoped<IdentityRedirectManager>();
             builder.Services.AddScoped<IUserRepo, UserRepo>();
+            builder.Services.AddScoped<IFollowRepo, FollowRepo>();
 
             builder.Services.AddAuthorization();
 

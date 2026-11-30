@@ -11,6 +11,7 @@ namespace PaaPinden.Data
         public DbSet<Project> Projects { get; set; }
         public DbSet<Pind> Pinds { get; set; }
         public DbSet<Recipe> Recipes { get; set; }
+        public DbSet<Follow> Follows { get; set; }
 
         public PaaPindenContext(DbContextOptions<PaaPindenContext> options) : base(options)
         {
@@ -38,6 +39,19 @@ namespace PaaPinden.Data
                 .WithOne(p => p.ApplicationUser)
                 .HasForeignKey(p => p.ApplicationUserId)
                 .IsRequired();
+
+            builder.Entity<Follow>()
+                .HasOne(f => f.Follower)
+                .WithMany(f => f.Following)
+                .HasForeignKey(f => f.FollowerUserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder.Entity<Follow>()
+                .HasOne(f => f.Following)
+                .WithMany(f => f.Followers)
+                .HasForeignKey(f => f.FollowingUserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
 
             builder.Entity<DiagramTool>()
                 .HasMany(d => d.Projects)

@@ -319,6 +319,31 @@ namespace PaaPinden.Migrations
                     b.ToTable("DiagramTools");
                 });
 
+            modelBuilder.Entity("PaaPinden.Models.Follow", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FollowerUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("FollowingUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FollowerUserId");
+
+                    b.HasIndex("FollowingUserId");
+
+                    b.ToTable("Follows");
+                });
+
             modelBuilder.Entity("PaaPinden.Models.Pind", b =>
                 {
                     b.Property<int>("Id")
@@ -551,6 +576,25 @@ namespace PaaPinden.Migrations
                     b.Navigation("Recipe");
                 });
 
+            modelBuilder.Entity("PaaPinden.Models.Follow", b =>
+                {
+                    b.HasOne("PaaPinden.Data.ApplicationUser", "Follower")
+                        .WithMany("Following")
+                        .HasForeignKey("FollowerUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("PaaPinden.Data.ApplicationUser", "Following")
+                        .WithMany("Followers")
+                        .HasForeignKey("FollowingUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Follower");
+
+                    b.Navigation("Following");
+                });
+
             modelBuilder.Entity("PaaPinden.Models.Pind", b =>
                 {
                     b.HasOne("PaaPinden.Data.ApplicationUser", "ApplicationUser")
@@ -592,6 +636,10 @@ namespace PaaPinden.Migrations
 
             modelBuilder.Entity("PaaPinden.Data.ApplicationUser", b =>
                 {
+                    b.Navigation("Followers");
+
+                    b.Navigation("Following");
+
                     b.Navigation("Pinds");
 
                     b.Navigation("Projects");

@@ -356,7 +356,7 @@ namespace PaaPinden.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("MediaPath")
+                    b.Property<string>("MediaPath");
                     b.Property<int>("Like")
                         .HasColumnType("int");
 

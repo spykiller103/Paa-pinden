@@ -12,8 +12,8 @@ using PaaPinden.Data;
 namespace PaaPinden.Migrations
 {
     [DbContext(typeof(PaaPindenContext))]
-    [Migration("20261130103526_MigrationTestAfterMerge")]
-    partial class MigrationTestAfterMerge
+    [Migration("20261202094637_init")]
+    partial class init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -365,6 +365,9 @@ namespace PaaPinden.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("PostCategory")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("PostDate")
                         .HasColumnType("datetime2");
 
@@ -577,7 +580,7 @@ namespace PaaPinden.Migrations
             modelBuilder.Entity("PaaPinden.Models.Comment", b =>
                 {
                     b.HasOne("PaaPinden.Data.ApplicationUser", "ApplicationUser")
-                        .WithMany()
+                        .WithMany("Comments")
                         .HasForeignKey("ApplicationUserId");
 
                     b.HasOne("PaaPinden.Models.Pind", "Pind")
@@ -636,6 +639,8 @@ namespace PaaPinden.Migrations
 
             modelBuilder.Entity("PaaPinden.Data.ApplicationUser", b =>
                 {
+                    b.Navigation("Comments");
+
                     b.Navigation("Pinds");
 
                     b.Navigation("Projects");

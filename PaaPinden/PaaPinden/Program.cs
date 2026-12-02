@@ -79,12 +79,6 @@ namespace PaaPinden
             app.UseAuthorization();
 
             app.UseAntiforgery();
-            Directory.CreateDirectory("C:\\Pind-Files");
-            app.UseStaticFiles(new StaticFileOptions
-            {
-                FileProvider = new PhysicalFileProvider("C:\\Pind-Files"),
-                RequestPath = "/pind-files"
-            });
 
             app.MapStaticAssets();
             app.MapRazorComponents<App>()

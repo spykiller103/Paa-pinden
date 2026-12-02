@@ -27,6 +27,7 @@ namespace PaaPinden.Data
                 .HasForeignKey(c => c.PindId)
                 .IsRequired(false);
 
+            //Skal lige kigges på !!!!
             builder.Entity<Pind>()
                .HasMany(p => p.LikedBy)
                .WithMany(u => u.LikedPinds)
@@ -45,6 +46,11 @@ namespace PaaPinden.Data
                 .IsRequired()
                  .OnDelete(DeleteBehavior.Restrict);
 
+            builder.Entity<ApplicationUser>()
+                .HasMany(a => a.Comments)
+                .WithOne(c => c.ApplicationUser)
+                .HasForeignKey(c => c.ApplicationUserId);
+
             builder.Entity<DiagramTool>()
                 .HasMany(d => d.Projects)
                 .WithOne(p => p.DiagramTool)
@@ -56,10 +62,7 @@ namespace PaaPinden.Data
                 .WithMany(a => a.Projects)
                 .HasForeignKey(p => p.ApplicationUserId)
                 .IsRequired();
-            builder.Entity<Comment>()
-                .HasOne(c => c.ApplicationUser)
-                .WithMany()
-                .HasForeignKey(c => c.ApplicationUserId);
+
 
         }
     }

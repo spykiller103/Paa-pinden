@@ -34,7 +34,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Migrations\" />
     <Folder Include="Services\" />
     <Folder Include="wwwroot\ProfilePictures\" />
     <Folder Include="wwwroot\Content\Images\" />

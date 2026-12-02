@@ -20,10 +20,9 @@ namespace PaaPinden.Service
 
         public async Task CreatePindAsync(PindDTO dto)
         {
-            var userId = await _currentUser.GetUserIdAsync()
-                 ?? throw new UnauthorizedAccessException("Du skal være logget ind.");
+            string? userId = await _currentUser.GetUserIdAsync() ?? throw new UnauthorizedAccessException("Du skal være logget ind.");
 
-            var mediaPath = await _fileUpload.SaveFileAsync(dto.MediaType);
+            string mediaPath = await _fileUpload.SaveFileAsync(dto.MediaType, PostCategory.Pind);
 
             Pind pind = new Pind
             {
@@ -37,22 +36,18 @@ namespace PaaPinden.Service
 
         public async Task DeletePindAsync(int pindId)
         {
-            var userId = await _currentUser.GetUserIdAsync()
-                ?? throw new UnauthorizedAccessException("Du skal være logget ind.");
+            string? userId = await _currentUser.GetUserIdAsync() ?? throw new UnauthorizedAccessException("Du skal være logget ind.");
 
-            var pind = await _pindRepo.GetPindByIdAsync(pindId);
+            Pind? pind = await _pindRepo.GetPindByIdAsync(pindId);
+
             if (pind == null) return;
-
-
 
             if (pind.ApplicationUserId != userId)
             {
                 throw new UnauthorizedAccessException("Du kan kun slette dine egne opslag.");
-
             }
             await _pindRepo.DeletePindAsync(pindId);
         }
-
 
         public async Task<Pind?> GetPindByIdAsync(int pindId)
         {
@@ -63,8 +58,7 @@ namespace PaaPinden.Service
 
         public async Task ToggleLikeAsync(int pindId)
         {
-            var userId = await _currentUser.GetUserIdAsync()
-                ?? throw new UnauthorizedAccessException("Du skal være logget ind.");
+            string? userId = await _currentUser.GetUserIdAsync() ?? throw new UnauthorizedAccessException("Du skal være logget ind.");
 
             await _pindRepo.ToggleLikeAsync(pindId, userId);
         }
@@ -72,10 +66,9 @@ namespace PaaPinden.Service
 
         public async Task AddCommentAsync(int pindId, string text)
         {
-            var userId = await _currentUser.GetUserIdAsync()
-                ?? throw new UnauthorizedAccessException("Du skal være logget ind.");
+            string? userId = await _currentUser.GetUserIdAsync() ?? throw new UnauthorizedAccessException("Du skal være logget ind.");
 
-            var comment = new Comment
+            Comment comment = new Comment
             {
                 PindId = pindId,
                 Text = text,

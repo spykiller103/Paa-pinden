@@ -1,21 +1,31 @@
-﻿namespace PaaPinden.Service
+﻿using PaaPinden.Models;
+
+namespace PaaPinden.Service
 {
     public class FileUploadService : IFileUploadService
     {
-        public async Task<string> SaveFileAsync(IFormFile file)
+        private ICurrentUserService _currentUser;
+
+        public FileUploadService(ICurrentUserService currentUser)
         {
-            var fileName = Path.GetFileName(file.FileName);
-            var folderPath = Path.Combine("C:\\Pind-Files");
-            var filePath = Path.Combine(folderPath, fileName);
+            _currentUser = currentUser;
+        }
+
+        public async Task<string> SaveFileAsync(IFormFile file, PostCategory postCategory)
+        {
+            string fileName = Path.GetFileName(file.FileName);
+            string? userId = await _currentUser.GetUserIdAsync();
+
+            string folderPath = Path.Combine($"wwwroot/Posts/{postCategory}/{userId}");
+            string filePath = Path.Combine(folderPath, fileName);
 
 
             Directory.CreateDirectory(folderPath);
             await using var stream = new FileStream(filePath, FileMode.Create);
 
-
             await file.CopyToAsync(stream);
 
-            return $"/pind-files/{Uri.EscapeDataString(fileName)}";
+            return $"/Posts/{postCategory}/{userId}/{Uri.EscapeDataString(fileName)}";
         }
     }
 }

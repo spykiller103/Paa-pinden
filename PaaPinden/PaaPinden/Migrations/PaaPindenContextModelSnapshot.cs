@@ -362,6 +362,9 @@ namespace PaaPinden.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("PostCategory")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("PostDate")
                         .HasColumnType("datetime2");
 
@@ -574,7 +577,7 @@ namespace PaaPinden.Migrations
             modelBuilder.Entity("PaaPinden.Models.Comment", b =>
                 {
                     b.HasOne("PaaPinden.Data.ApplicationUser", "ApplicationUser")
-                        .WithMany()
+                        .WithMany("Comments")
                         .HasForeignKey("ApplicationUserId");
 
                     b.HasOne("PaaPinden.Models.Pind", "Pind")
@@ -633,6 +636,8 @@ namespace PaaPinden.Migrations
 
             modelBuilder.Entity("PaaPinden.Data.ApplicationUser", b =>
                 {
+                    b.Navigation("Comments");
+
                     b.Navigation("Pinds");
 
                     b.Navigation("Projects");

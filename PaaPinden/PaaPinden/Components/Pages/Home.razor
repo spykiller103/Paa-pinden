@@ -1,6 +1,8 @@
 ﻿@page "/"
 @using PaaPinden.Components.Controls
 
+@inject IPostService postService
+
 <PageTitle>Home</PageTitle>
 
 
@@ -9,7 +11,19 @@
     <button class="tab-btn">Følger</button>
 </div>
 
+@foreach (PostDTO post in posts)
+{
+    <div class="feed-wrapper">
+        <Post Posting="@post" />
+    </div>
+}
 
-<div class="feed-wrapper">
-    <Post PostingUserId="84971d62-fd4b-4994-8df6-a76c1da1ffc4" />
-</div>
+
+@code {
+    private List<PostDTO> posts = new List<PostDTO>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        posts = await postService.GetAllPosts();
+    }
+}

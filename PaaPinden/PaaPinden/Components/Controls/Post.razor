@@ -1,30 +1,34 @@
 ﻿@rendermode InteractiveServer
 
-@using Microsoft.AspNetCore.Identity
-
-@inject AuthenticationStateProvider AuthenticationStateProvider
-@inject NavigationManager NavigationManager
-@inject UserManager<ApplicationUser> UserManager
+@inject ICurrentUserService currentUserService
 @inject IFollowService followService
+@inject IUserService userService
 
 <div class="post-card">
 
     @* The header of the post *@
-    <div class="post-header">
-        <div class="post-header-left">
-            <img src="/Content/Images/ProfilePictureTemp.jpg" alt="Profilbillede" class="avatar" />
-            <span class="post-author m-lg-1">Mathilde Simonsen</span>
-            <span class="post-info">Odense C · 2 timer siden</span>
+    @if (PostingUser != null)
+    {
+        <div class="post-header">
+            <div class="post-header-left">
+                <img src="@PostingUser.ProfilePicture" alt="Profilbillede" class="avatar" />
+
+                <div class="post-user-info">
+                    <span class="post-author">@PostingUser.FullName</span>
+                    <span class="post-info">Odense C · @Posting.PostDate</span>
+                </div>
+            </div>
+
+            <button @onclick="Follow" class="follow-btn">Følg</button>
         </div>
-        <button @onclick="Follow" class="follow-btn">Følg</button>
-    </div>
+    }
 
     @*
             Post-image and description
         *@
     <div class="post-body">
-        <img src="/Content/Images/ProfilePictureTemp.jpg" alt="Opslagsbillede" class="post-image" />
-        <p class="post-text">Jeg har lige løbet 1km, så stolt af mig selv!😍</p>
+        <img src="@Posting.MediaPath" alt="Opslagsbillede" class="post-image" />
+        <p class="post-text">@Posting.Description</p>
     </div>
 
     @*
@@ -61,16 +65,27 @@
 @code {
     [EditorRequired]
     [Parameter]
-    public string PostingUserId { get; set; }
+    public PostDTO Posting { get; set; }
 
     private bool Following { get; set; }
 
+    private ApplicationUser PostingUser { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Console.WriteLine($"Posting null: {Posting == null}");
+        Console.WriteLine($"ApplicationUserId: {Posting?.ApplicationUserId}");
+
+        PostingUser = await userService.GetUserByIdAsync(Posting.ApplicationUserId);
+
+        Console.WriteLine($"PostingUser null: {PostingUser == null}");
+    }
+
     private async Task Follow()
     {
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        string? currentUserId = UserManager.GetUserId(authState.User);
-
+        string? currentUserId = await currentUserService.GetUserIdAsync();
+        
         if (currentUserId != null)
-            await followService.FollowAsync(currentUserId, PostingUserId);
+            await followService.FollowAsync(currentUserId, Posting.ApplicationUserId);
     }
 }

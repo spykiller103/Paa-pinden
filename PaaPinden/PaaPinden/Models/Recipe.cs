@@ -6,7 +6,7 @@ namespace PaaPinden.Models
     {
         public int Id { get; set; }
         public byte[] MediaType { get; set; }
-        public string Category { get; set; }
+        public PostCategory PostCategory { get; set; } = PostCategory.Recipe;
         public DateTime PostDate { get; set; }
         public int Like { get; set; }
 

@@ -89,16 +89,27 @@ h1:focus {
 
 .post-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
     margin-bottom: 10px;
+}
+
+.post-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    overflow: visible;
 }
 
 .avatar {
     width: 40px;
     height: 40px;
+    min-width: 40px;
+    min-height: 40px;
     border-radius: 50%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
 }
 
 .follow-btn {
@@ -140,6 +151,11 @@ h1:focus {
 .post-info {
     color: var(--muted);
     font-size: 12px;
+}
+
+.post-user-info {
+    display: flex;
+    flex-direction: column;
 }
 /*
     Comments-style

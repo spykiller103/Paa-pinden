@@ -1,7 +1,5 @@
-using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.FileProviders;
 using PaaPinden.Components;
 using PaaPinden.Components.Account;
 using PaaPinden.Data;
@@ -29,15 +27,18 @@ namespace PaaPinden
 
             builder.Services.AddScoped<IdentityRedirectManager>();
             builder.Services.AddScoped<IPindRepo, PindRepo>();
-            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-            builder.Services.AddScoped<IFileUploadService, FileUploadService>();
-            builder.Services.AddScoped<IPindService, PindService>();
             builder.Services.AddScoped<IPindRepo, PindRepo>();
             builder.Services.AddScoped<IUserRepo, UserRepo>();
             builder.Services.AddScoped<IProjectRepo, ProjectRepo>();
             builder.Services.AddScoped<IRecipeRepo, RecipeRepo>();
             builder.Services.AddScoped<IFollowRepo, FollowRepo>();
+
+            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+            builder.Services.AddScoped<IPindService, PindService>();
+            builder.Services.AddScoped<IFileUploadService, FileUploadService>();
             builder.Services.AddScoped<IFollowService, FollowService>();
+            builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IPostService, PostService>();
 
             builder.Services.AddAuthorization();
 

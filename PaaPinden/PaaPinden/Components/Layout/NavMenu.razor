@@ -3,7 +3,7 @@
 
 @implements IDisposable
 @inject NavigationManager NavigationManager
-@inject UserManager<ApplicationUser> UserManager
+@inject ICurrentUserService currentUserService
 @inject IUserRepo UserRepo
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
@@ -93,14 +93,13 @@
 @code {
     private ApplicationUser? currentUser;
     private string? currentUrl;
-    
+
     protected override async Task OnInitializedAsync()
     {
         currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         NavigationManager.LocationChanged += OnLocationChanged;
 
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        string? userId = UserManager.GetUserId(authState.User);
+        string? userId = await currentUserService.GetUserIdAsync();
 
         if (userId != null)
         {

@@ -4,7 +4,7 @@ using PaaPinden.Data;
 
 namespace PaaPinden.Service
 {
-    public class UserService
+    public class UserService : IUserService
     {
 
         private readonly IUserRepo _userRepo;

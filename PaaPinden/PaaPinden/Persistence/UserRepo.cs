@@ -5,7 +5,6 @@ namespace PaaPinden.Persistence
     public class UserRepo : IUserRepo
     {
         private readonly DbContextOptions<PaaPindenContext> _options;
-        private List<ApplicationUser> listOfUsers;
 
         public UserRepo(DbContextOptions<PaaPindenContext> options)
         {

@@ -30,6 +30,10 @@ namespace PaaPinden.Migrations
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
+<<<<<<<< HEAD:PaaPinden/PaaPinden/Migrations/20261130085815_AddFollower.cs
+========
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+>>>>>>>> main:PaaPinden/PaaPinden/Migrations/20261202094637_init.cs
                     FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     ProfilePicture = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -227,10 +231,15 @@ namespace PaaPinden.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+<<<<<<<< HEAD:PaaPinden/PaaPinden/Migrations/20261130085815_AddFollower.cs
                     MediaType = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Category = table.Column<string>(type: "nvarchar(max)", nullable: false),
+========
+                    MediaPath = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+>>>>>>>> main:PaaPinden/PaaPinden/Migrations/20261202094637_init.cs
                     PostDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Like = table.Column<int>(type: "int", nullable: false),
+                    PostCategory = table.Column<int>(type: "int", nullable: false),
                     ApplicationUserId = table.Column<string>(type: "nvarchar(450)", nullable: false)
                 },
                 constraints: table =>
@@ -241,7 +250,7 @@ namespace PaaPinden.Migrations
                         column: x => x.ApplicationUserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -300,6 +309,30 @@ namespace PaaPinden.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "PindLikes",
+                columns: table => new
+                {
+                    LikedById = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    LikedPindsId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PindLikes", x => new { x.LikedById, x.LikedPindsId });
+                    table.ForeignKey(
+                        name: "FK_PindLikes_AspNetUsers_LikedById",
+                        column: x => x.LikedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_PindLikes_Pinds_LikedPindsId",
+                        column: x => x.LikedPindsId,
+                        principalTable: "Pinds",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Comments",
                 columns: table => new
                 {
@@ -308,11 +341,17 @@ namespace PaaPinden.Migrations
                     Text = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Date = table.Column<DateTime>(type: "datetime2", nullable: false),
                     PindId = table.Column<int>(type: "int", nullable: true),
-                    RecipeId = table.Column<int>(type: "int", nullable: true)
+                    RecipeId = table.Column<int>(type: "int", nullable: true),
+                    ApplicationUserId = table.Column<string>(type: "nvarchar(450)", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Comments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Comments_AspNetUsers_ApplicationUserId",
+                        column: x => x.ApplicationUserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Comments_Pinds_PindId",
                         column: x => x.PindId,
@@ -370,6 +409,11 @@ namespace PaaPinden.Migrations
                 filter: "[NormalizedUserName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Comments_ApplicationUserId",
+                table: "Comments",
+                column: "ApplicationUserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Comments_PindId",
                 table: "Comments",
                 column: "PindId");
@@ -380,6 +424,7 @@ namespace PaaPinden.Migrations
                 column: "RecipeId");
 
             migrationBuilder.CreateIndex(
+<<<<<<<< HEAD:PaaPinden/PaaPinden/Migrations/20261130085815_AddFollower.cs
                 name: "IX_Follows_FollowerUserId",
                 table: "Follows",
                 column: "FollowerUserId");
@@ -388,6 +433,11 @@ namespace PaaPinden.Migrations
                 name: "IX_Follows_FollowingUserId",
                 table: "Follows",
                 column: "FollowingUserId");
+========
+                name: "IX_PindLikes_LikedPindsId",
+                table: "PindLikes",
+                column: "LikedPindsId");
+>>>>>>>> main:PaaPinden/PaaPinden/Migrations/20261202094637_init.cs
 
             migrationBuilder.CreateIndex(
                 name: "IX_Pinds_ApplicationUserId",
@@ -435,7 +485,11 @@ namespace PaaPinden.Migrations
                 name: "Comments");
 
             migrationBuilder.DropTable(
+<<<<<<<< HEAD:PaaPinden/PaaPinden/Migrations/20261130085815_AddFollower.cs
                 name: "Follows");
+========
+                name: "PindLikes");
+>>>>>>>> main:PaaPinden/PaaPinden/Migrations/20261202094637_init.cs
 
             migrationBuilder.DropTable(
                 name: "Projects");
@@ -444,10 +498,10 @@ namespace PaaPinden.Migrations
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
-                name: "Pinds");
+                name: "Recipes");
 
             migrationBuilder.DropTable(
-                name: "Recipes");
+                name: "Pinds");
 
             migrationBuilder.DropTable(
                 name: "DiagramTools");

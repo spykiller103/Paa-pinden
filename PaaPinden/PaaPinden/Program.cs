@@ -1,8 +1,9 @@
-using PaaPinden.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
-using PaaPinden.Components.Account;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
+using PaaPinden.Components;
+using PaaPinden.Components.Account;
 using PaaPinden.Data;
 using PaaPinden.Persistence;
 using PaaPinden.Service;
@@ -21,15 +22,21 @@ namespace PaaPinden
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
             // Add services to the container.
-            builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+            builder.Services.AddRazorComponents()
+                .AddInteractiveServerComponents();
 
             builder.Services.AddCascadingAuthenticationState();
 
             builder.Services.AddScoped<IdentityRedirectManager>();
-            
+            builder.Services.AddScoped<IPindRepo, PindRepo>();
+            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+            builder.Services.AddScoped<IFileUploadService, FileUploadService>();
+            builder.Services.AddScoped<IPindService, PindService>();
+            builder.Services.AddScoped<IPindRepo, PindRepo>();
             builder.Services.AddScoped<IUserRepo, UserRepo>();
+            builder.Services.AddScoped<IProjectRepo, ProjectRepo>();
+            builder.Services.AddScoped<IRecipeRepo, RecipeRepo>();
             builder.Services.AddScoped<IFollowRepo, FollowRepo>();
-
             builder.Services.AddScoped<IFollowService, FollowService>();
 
             builder.Services.AddAuthorization();
@@ -68,6 +75,10 @@ namespace PaaPinden
 
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
             app.UseHttpsRedirection();
+
+
+            app.UseAuthentication();
+            app.UseAuthorization();
 
             app.UseAntiforgery();
 

@@ -2,7 +2,7 @@
 
 namespace PaaPinden.Persistence
 {
-    public class ProjectRepo
+    public class ProjectRepo : IProjectRepo
     {
         private List<Project> listOfProjects;
 
@@ -11,7 +11,7 @@ namespace PaaPinden.Persistence
             throw new NotImplementedException();
         }
 
-        public async Task GetProjectByIdAsync(int id)
+        public async Task<Project> GetProjectByIdAsync(int id)
         {
             throw new NotImplementedException();
         }
@@ -25,5 +25,12 @@ namespace PaaPinden.Persistence
         {
             throw new NotImplementedException();
         }
+
+        Task<List<Project>> IProjectRepo.GetAllProjectsAsync()
+        {
+            throw new NotImplementedException();
+        }
+
+
     }
 }

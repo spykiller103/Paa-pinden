@@ -29,7 +29,7 @@
 
     private async Task SubmitPindAsync()
     {
-        await PindService.CreatePindAsync(pindDTO!);
+        await PindService.CreatePindAsync(pindDTO);
         navigationManager.NavigateTo("/");
     }
 

@@ -16,6 +16,6 @@ namespace PaaPinden.Models
 
         public string ApplicationUserId { get; set; }
         public ApplicationUser ApplicationUser { get; set; }
-        public ICollection<ApplicationUser> LikedBy { get; set; } = new List<ApplicationUser>();
+        public List<ApplicationUser> LikedBy { get; set; } = new();
     }
 }

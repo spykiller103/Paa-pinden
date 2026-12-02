@@ -55,30 +55,26 @@ namespace PaaPinden.Persistence
 
         public async Task ToggleLikeAsync(int pindId, string userId)
         {
-           Pind? pind = await GetPindByIdAsync(pindId);
-            
+            Pind? pind = await GetPindByIdAsync(pindId);
+
             if (pind == null) return;
+
+            ApplicationUser? user = await _context.Users.FindAsync(userId);
+
+            if (user == null) return;
 
             ApplicationUser? existingLike = pind.LikedBy.FirstOrDefault(u => u.Id == userId);
 
             if (existingLike != null)
             {
-                // The user has already liked it so remove the like
                 pind.LikedBy.Remove(existingLike);
             }
-            
             else
             {
-                // The user hasnt liked it yet so add the like
-                ApplicationUser? user = await _context.Users.FindAsync(userId);
-                
-                if (user == null) return;
-
                 pind.LikedBy.Add(user);
             }
 
             await _context.SaveChangesAsync();
-
         }
 
 

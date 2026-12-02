@@ -1,4 +1,5 @@
-﻿using PaaPinden.Models;
+﻿using PaaPinden.Data;
+using PaaPinden.Models;
 
 namespace PaaPinden.DTO
 {
@@ -10,5 +11,8 @@ namespace PaaPinden.DTO
         public DateTime PostDate { get; set; }
         public string? Description { get; set; }
         public string MediaPath { get; set; }
+
+        public List<string> LikedBy { get; set; } = new();
+        public List<Comment> Comments { get; set; } = new();
     }
 }

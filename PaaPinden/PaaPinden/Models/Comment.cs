@@ -1,4 +1,5 @@
 ﻿using PaaPinden.Data;
+using System.Text.Json.Serialization;
 
 namespace PaaPinden.Models
 {
@@ -9,12 +10,15 @@ namespace PaaPinden.Models
         public DateTime Date { get; set; }
 
         public int? PindId { get; set; }
+        [JsonIgnore]
         public Pind? Pind { get; set; }
 
         public int? RecipeId { get; set; }
+        [JsonIgnore]
         public Recipe? Recipe { get; set; }
 
         public string? ApplicationUserId { get; set; }
-        public ApplicationUser? ApplicationUser { get; set; }
+        [JsonIgnore]
+        public ApplicationUser ApplicationUser { get; set; }
     }
 }

@@ -1,16 +1,15 @@
-﻿
-<div>
+﻿<div>
     @if (Comments.Count == 0)
     {
         <p>Ingen kommentarer endnu.</p>
     }
     else
     {
-        foreach (var comment in Comments)
+        foreach (Comment? comment in Comments)
         {
             <div class="comment-item">
-                <img src="/Content/Images/ProfilePictureTemp.jpg" class="avatar-small" />
-                <span class="comment-author">@(comment.ApplicationUser.Name)</span>
+                <img src="@comment.ApplicationUser?.ProfilePicture" class="avatar-small" />
+                <span class="comment-author">@comment.ApplicationUser?.FullName</span>
                 <p class="comment-text">@comment.Text</p>
             </div>
         }
@@ -34,5 +33,4 @@
         await OnCommentAdded.InvokeAsync(newComment);
         newComment = "";
     }
-
 }

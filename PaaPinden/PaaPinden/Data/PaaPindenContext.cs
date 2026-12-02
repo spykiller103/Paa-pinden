@@ -28,11 +28,10 @@ namespace PaaPinden.Data
                 .HasForeignKey(c => c.PindId)
                 .IsRequired(false);
 
-            //Skal lige kigges på !!!!
             builder.Entity<Pind>()
-               .HasMany(p => p.LikedBy)
-               .WithMany(u => u.LikedPinds)
-               .UsingEntity(j => j.ToTable("PindLikes"));
+                .HasMany(p => p.LikedBy)
+                .WithMany(u => u.LikedPinds)
+                .UsingEntity(j => j.ToTable("PindLikes"));
 
             builder.Entity<Recipe>()
                 .HasMany(r => r.Comments)

@@ -6,7 +6,6 @@ namespace PaaPinden.Persistence
 {
     public class PindRepo : IPindRepo
     {
-        //private List<Pind> listOfPinds;
         private readonly PaaPindenContext _context;
 
         public PindRepo(PaaPindenContext context)
@@ -46,7 +45,7 @@ namespace PaaPinden.Persistence
         public async Task<Pind?> GetPindByIdAsync(int id)
         {
             return await _context.Pinds
-                .Include (p => p.ApplicationUser)
+                .Include(p => p.ApplicationUser)
                 .Include(p => p.LikedBy)
                 .Include(p => p.Comments)
                 .ThenInclude(c => c.ApplicationUser)

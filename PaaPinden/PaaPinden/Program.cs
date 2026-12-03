@@ -35,6 +35,7 @@ namespace PaaPinden
 
             builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
             builder.Services.AddScoped<IPindService, PindService>();
+            builder.Services.AddScoped<IRecipeService, RecipeService>();
             builder.Services.AddScoped<IFileUploadService, FileUploadService>();
             builder.Services.AddScoped<IFollowService, FollowService>();
             builder.Services.AddScoped<IUserService, UserService>();

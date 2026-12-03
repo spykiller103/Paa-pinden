@@ -1,7 +1,58 @@
 ﻿@page "/CreateRecipe"
-@rendermode InteractiveServer
-<h3>RecipeComponent</h3>
+@attribute [Authorize]
+@inject IRecipeService recipeService
+@inject IProjectRepo projectRepo
+@inject NavigationManager navigationManager
+
+
+<h3>Recipe</h3>
+
+<EditForm Model="recipeDTO" enctype="multipart/form-data" FormName="formCreateRecipe" OnValidSubmit="SubmitRecipeAsync">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <label>Vælg projektet som denne opskrift tilhører</label>
+    <br />
+
+    <InputSelect @bind-Value="recipeDTO.ProjectId" class="form-control">
+        <option value="" disabled selected>Vælg projekt</option>
+
+        @foreach (Project project in projects)
+        {
+            <option value="@project.Id">@project.Name</option>
+        }
+
+    </InputSelect>
+
+    <br />
+
+    <label>Tilføj billede eller video</label>
+    <InputFile name="recipeDTO.MediaType" class="form-control" required />
+
+    <label>Beskrivelse</label>
+    <InputTextArea @bind-Value="recipeDTO.Description" class="form-control" />
+
+    <button type="submit">Slå op</button>
+</EditForm>
+
+
+
 
 @code {
 
+    [SupplyParameterFromForm(FormName = "formCreateRecipe")]
+    private RecipeDTO? recipeDTO { get; set; }
+
+    private List<Project> projects = new List<Project>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        recipeDTO ??= new();
+        projects = await projectRepo.GetAllProjectsAsync();
+    }
+    private async Task SubmitRecipeAsync()
+    {
+        await recipeService.CreateRecipeAsync(recipeDTO);
+        navigationManager.NavigateTo("/");
+    }
 }

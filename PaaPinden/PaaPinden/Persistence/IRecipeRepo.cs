@@ -7,6 +7,8 @@ namespace PaaPinden.Persistence
         Task<List<Recipe>> GetAllRecipesAsync();
         Task<Recipe> GetRecipeByIdAsync(int id);
         Task CreateRecipeAsync(Recipe recipe);
-        Task DeleteRecipeAsync(Recipe recipe);
+        Task DeleteRecipeAsync(int recipeId);
+        Task ToggleLikeAsync(int recipeId, string userId);
+        Task AddCommentAsync(Comment comment);
     }
 }

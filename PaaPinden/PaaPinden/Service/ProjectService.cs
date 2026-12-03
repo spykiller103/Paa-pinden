@@ -23,9 +23,9 @@ namespace PaaPinden.Service
         {
             await _projectRepo.CreateProjectAsync(project);
         }
-        public async Task DeleteProjectAsync(Project project)
+        public async Task DeleteProjectAsync(int projectId)
         {
-            await _projectRepo.DeleteProjectAsync(project);
+            await _projectRepo.DeleteProjectAsync(projectId);
         }
 
     }

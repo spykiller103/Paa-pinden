@@ -39,6 +39,12 @@ namespace PaaPinden.Data
                 .HasForeignKey(c => c.RecipeId)
                 .IsRequired(false);
 
+            builder.Entity<Recipe>()
+                .HasOne(r => r.ApplicationUser)
+                .WithMany(a => a.Recipes)
+                .HasForeignKey(r => r.ApplicationUserId)
+                .IsRequired();
+
             builder.Entity<ApplicationUser>()
                 .HasMany(a => a.Pinds)
                 .WithOne(p => p.ApplicationUser)
@@ -63,7 +69,6 @@ namespace PaaPinden.Data
                 .HasForeignKey(f => f.FollowingUserId)
                 .OnDelete(DeleteBehavior.NoAction);
 
-
             builder.Entity<DiagramTool>()
                 .HasMany(d => d.Projects)
                 .WithOne(p => p.DiagramTool)
@@ -75,8 +80,6 @@ namespace PaaPinden.Data
                 .WithMany(a => a.Projects)
                 .HasForeignKey(p => p.ApplicationUserId)
                 .IsRequired();
-
-
         }
     }
 }

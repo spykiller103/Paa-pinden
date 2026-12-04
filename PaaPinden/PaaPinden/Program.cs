@@ -27,7 +27,6 @@ namespace PaaPinden
 
             builder.Services.AddScoped<IdentityRedirectManager>();
             builder.Services.AddScoped<IPindRepo, PindRepo>();
-            builder.Services.AddScoped<IPindRepo, PindRepo>();
             builder.Services.AddScoped<IUserRepo, UserRepo>();
             builder.Services.AddScoped<IProjectRepo, ProjectRepo>();
             builder.Services.AddScoped<IRecipeRepo, RecipeRepo>();

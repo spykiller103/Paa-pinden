@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using MudBlazor.Services;
 using PaaPinden.Components;
 using PaaPinden.Components.Account;
 using PaaPinden.Data;
@@ -39,6 +40,8 @@ namespace PaaPinden
             builder.Services.AddScoped<IFollowService, FollowService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IPostService, PostService>();
+            builder.Services.AddMudServices();
+            builder.Services.AddSignalR();
 
             builder.Services.AddAuthorization();
 
@@ -88,7 +91,7 @@ namespace PaaPinden
                 .AddInteractiveServerRenderMode();
 
             app.MapAdditionalIdentityEndpoints();
-
+            app.MapHub<ChatHub>("/messages");
             app.Run();
         }
     }

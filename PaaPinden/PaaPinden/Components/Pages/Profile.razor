@@ -1,73 +1,86 @@
 ﻿@page "/profile"
+@rendermode InteractiveServer
 
-<PageTitle>Profil - @Username</PageTitle>
+@inject NavigationManager NavigationManager
+@inject ICurrentUserService currentUserService
+@inject IUserService userService
+@inject IPostService postService
 
-<div class="profile-wrapper">
+@if (currentUser is not null)
+{
+    <div class="profile-wrapper">
 
-    @* Profile *@
-    <div class="profile-card">
-        <div class="profile-top">
-            <img src="/Content/Images/ProfilePictureTemp.jpg" alt="Profilbillede" class="profile-avatar" />
+        
+        <div class="profile-card">
+            <div class="profile-top">
+                <img src="@currentUser.ProfilePicture" alt="Profilbillede" class="profile-avatar" />
 
-            <div class="profile-info">
-                <div class="profile-name-row">
-                    <h2 class="profile-name">@FullName</h2>
-                    <span class="profile-handle">@Username</span>
+                <div class="profile-info">
+                    <div class="profile-name-row">
+                        <h2 class="profile-name">@currentUser.FullName</h2>
+                        <span class="profile-handle">@@@currentUser.UserName</span>
+                    </div>
                 </div>
-                <p class="profile-location">📍 @Location</p>
-                <p class="profile-bio">@Bio</p>
+
+                <button class="edit-profile-btn" @onclick="GoToEditProfile">Rediger profil</button>
             </div>
 
-            <button class="edit-profile-btn">Rediger profil</button>
+
+
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <span class="stat-number">@posts.Count</span>
+                    <span class="stat-label">Opslag</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">10</span>
+                    <span class="stat-label">Følgere</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">20</span>
+                    <span class="stat-label">Følger</span>
+                </div>
+            </div>
         </div>
 
-        @*Stats about user followers*@
-        <div class="profile-stats">
-            <div class="stat-item">
-                <span class="stat-number">5</span>
-                <span class="stat-label">Opslag</span>
+
+        @if (posts.Any())
+        {
+            <div class="profile-posts-grid">
+                @foreach (PostDTO post in posts)
+                {
+                    <div class="profile-grid-item">
+                        <img src="@post.MediaPath" alt="@post.Description" />
+                    </div>
+                }
             </div>
-            <div class="stat-item">
-                <span class="stat-number">10</span>
-                <span class="stat-label">Følgere</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-number">20</span>
-                <span class="stat-label">Følger</span>
-            </div>
-        </div>
+        }
+
     </div>
-
-  @* Profile-posts*@
-    <div class="post-card">
-        <div class="post-header">
-            <img src="/Content/Images/ProfilePictureTemp.jpg" alt="Profilbillede" class="avatar" />
-            <span class="post-author">@FullName</span>
-        </div>
-
-        <div class="post-body">
-            <img src="/Content/Images/ProfilePictureTemp.jpg" alt="Opslagsbillede" class="post-image" />
-            <p class="post-text">Jeg har lige løbet 1km, så stolt af mig selv!😍</p>
-        </div>
-
-        <div class="post-actions">
-            <button class="action-btn">🤍</button>
-            <span class="LikesNumber">69</span>
-
-            <button class="action-btn">💬</button>
-            <span class="CommentsNumber">42</span>
-
-            <button class="action-btn">↗️</button>
-        </div>
-    </div>
-
-
-
-</div>
+}
 
 @code {
-    private string FullName { get; set; } = "Mathilde Simonsen";
-    private string Username { get; set; } = "@mathildes";
-    private string Location { get; set; } = "Odense C";
-    private string Bio { get; set; } = "Elsker strikning!";
+    private ApplicationUser? currentUser;
+    private List<PostDTO> posts = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        string? currentUserId = await currentUserService.GetUserIdAsync();
+
+        if (!string.IsNullOrEmpty(currentUserId))
+        {
+            currentUser = await userService.GetUserByIdAsync(currentUserId);
+
+            List<PostDTO> allPosts = await postService.GetAllPosts();
+            posts = allPosts
+                .Where(p => p.ApplicationUserId == currentUserId)
+                .OrderByDescending(p => p.PostDate)
+                .ToList();
+        }
+    }
+
+    private void GoToEditProfile()
+    {
+        NavigationManager.NavigateTo("/profile/edit");
+    }
 }

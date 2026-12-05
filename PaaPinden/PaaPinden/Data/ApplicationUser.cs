@@ -25,4 +25,6 @@ public class ApplicationUser : IdentityUser
     public ICollection<Pind> LikedPinds { get; set; } = new List<Pind>();
     public List<Follow> Followers { get; set; } = new();
     public List<Follow> Following { get; set; } = new();
+    public List<Message> ReceivedMessages { get; set; } = new();
+    public List<Message> SentMessages { get; set; } = new();
 }

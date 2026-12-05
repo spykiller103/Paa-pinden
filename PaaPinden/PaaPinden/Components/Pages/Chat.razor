@@ -1,0 +1,244 @@
+@page "/chat"
+@page "/chat/{OtherUserId}"
+@rendermode InteractiveServer
+@attribute [Authorize]
+
+@inject IMessageService MessageService
+@inject IUserService UserService
+@inject ICurrentUserService CurrentUser
+@inject NavigationManager NavigationManager
+
+<PageTitle>Beskeder</PageTitle>
+
+<h1 class="heading-h1">Beskeder</h1>
+<p>Skriv privat med andre strikkere.</p>
+
+<div class="post-card d-flex p-0 overflow-hidden" style="height: calc(100vh - 14rem); min-height: 420px;">
+
+    <!-- Venstre: liste over brugere -->
+    <aside class="d-flex flex-column border-end" style="width: 320px; min-width: 260px;">
+        <div class="p-3">
+            <div class="search-container w-100">
+                <i class="bi bi-search"></i>
+                <input class="search-bar form-control w-100"
+                       type="search"
+                       placeholder="Søg efter en person"
+                       aria-label="Søg"
+                       @bind="_search" @bind:event="oninput" />
+            </div>
+        </div>
+
+        <div class="flex-grow-1 overflow-auto px-2">
+            @if (!FilteredUsers.Any())
+            {
+                <p class="post-info p-2">Ingen brugere fundet.</p>
+            }
+
+            @foreach (var user in FilteredUsers)
+            {
+                var isActive = user.Id == OtherUserId;
+
+                <div class="@(isActive ? "comment-item" : "post-header-left p-2 my-2")"
+                     style="cursor: pointer;" @onclick="() => SelectUser(user.Id)">
+                    <img class="avatar" src="@user.ProfilePicture" alt="@DisplayName(user)" />
+                    <span class="post-author text-truncate">@DisplayName(user)</span>
+                </div>
+            }
+        </div>
+    </aside>
+
+    <!-- Højre: den valgte samtale -->
+    <section class="d-flex flex-column flex-grow-1" style="min-width: 0;">
+        @if (_selectedUser is null)
+        {
+            <div class="d-flex flex-column flex-grow-1 align-items-center justify-content-center post-info">
+                <i class="bi bi-chat-dots" style="font-size: 48px;"></i>
+                <p>Vælg en person til venstre for at starte en samtale.</p>
+            </div>
+        }
+        else
+        {
+            <div class="post-header post-actions p-3 m-0">
+                <div class="post-header-left">
+                    <img class="avatar" src="@_selectedUser.ProfilePicture" alt="@DisplayName(_selectedUser)" />
+                    <div class="post-user-info">
+                        <span class="post-author">@DisplayName(_selectedUser)</span>
+                        <span class="post-info">@_selectedUser.UserName</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- flex-column-reverse holder visningen nede ved den nyeste besked -->
+            <div class="d-flex flex-column-reverse flex-grow-1 overflow-auto">
+                <div class="d-flex flex-column px-3 py-2">
+                    @if (!_messages.Any())
+                    {
+                        <p class="post-info text-center">Ingen beskeder endnu. Sig hej 👋</p>
+                    }
+
+                    @foreach (Message m in _messages)
+                    {
+                        bool mine = m.SenderId == _currentUserId;
+                        <div class="comment-item @(mine ? "align-self-end" : "align-self-start")" style="max-width: 75%;">
+                            @if (!mine)
+                            {
+                                <img class="avatar-small" src="@_selectedUser.ProfilePicture" alt="" />
+                            }
+                            <p class="comment-text" style="white-space: pre-wrap; word-break: break-word;">@m.Text</p>
+                            <span class="post-info align-self-end text-nowrap">@FormatTime(m.SentAt)</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <form class="d-flex align-items-center gap-2 p-3 border-top" @onsubmit="Send" @onsubmit:preventDefault>
+                <div class="search-container flex-grow-1">
+                    <i class="bi bi-chat-dots"></i>
+                    <input class="search-bar form-control w-100"
+                           placeholder="Skriv en besked..."
+                           maxlength="2000"
+                           @bind="_newText" @bind:event="oninput" />
+                </div>
+                <button type="submit" class="follow-btn" disabled="@(string.IsNullOrWhiteSpace(_newText) || _sending)">
+                    <i class="bi bi-send"></i> Send
+                </button>
+            </form>
+        }
+    </section>
+</div>
+
+@code {
+    [Parameter] public string? OtherUserId { get; set; }
+    private HubConnection? hubConnection;
+    private string _currentUserId = "";
+    private List<ApplicationUser> _users = new();
+    private List<Message> _messages = new();
+    private ApplicationUser? _selectedUser;
+    private string? _search;
+    private string? _newText;
+    private bool _sending;
+
+    //For the searchbar, so you can look up names and it filters out the rest
+    //should be left in the component because it doesnt interact with anything outside the component
+    private IEnumerable<ApplicationUser> FilteredUsers => _users
+        .Where(u => string.IsNullOrWhiteSpace(_search)
+                    || DisplayName(u).Contains(_search, StringComparison.OrdinalIgnoreCase)
+                    || (u.UserName ?? "").Contains(_search, StringComparison.OrdinalIgnoreCase))
+        .OrderBy(u => DisplayName(u));
+
+
+
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        hubConnection = new HubConnectionBuilder()
+            .WithUrl(NavigationManager.ToAbsoluteUri("/chathub"))
+            .Build();
+        _currentUserId = await CurrentUser.GetUserIdAsync();
+
+        var allUsers = await UserService.GetAllUsersAsync();
+        _users = allUsers.Where(u => u.Id != _currentUserId).ToList();
+
+        hubConnection.On<string, string>("ReceiveMessage", async (senderId, receiverId) =>
+      {
+          if (_selectedUser is null) return;
+          bool isMyConversation = (senderId == _currentUserId && receiverId == _selectedUser.Id) ||
+                                  (senderId == _selectedUser.Id && receiverId == _currentUserId);
+          if (isMyConversation)
+          {
+              await InvokeAsync(async () =>
+        {
+            _messages = _selectedUser is null
+            ? new()
+            : await MessageService.GetConversationAsync(_selectedUser.Id);
+            _newText = "";
+            StateHasChanged();
+        });
+          }
+
+         
+      });
+
+
+        await hubConnection.StartAsync();
+    }
+
+
+    
+    protected override async Task OnParametersSetAsync()
+    {
+        _selectedUser = _users.FirstOrDefault(u => u.Id == OtherUserId);
+        _messages = _selectedUser is null
+            ? new()
+            : await MessageService.GetConversationAsync(_selectedUser.Id);
+        _newText = "";
+    }
+
+
+
+    private void SelectUser(string userId) => NavigationManager.NavigateTo($"chat/{userId}");
+
+    private async Task Send()
+    {
+        if (_selectedUser is null || string.IsNullOrWhiteSpace(_newText) || _sending) return;
+
+        _sending = true;
+        try
+        {
+
+            await MessageService.SendMessageAsync(_selectedUser.Id, _newText);
+            if (!string.IsNullOrEmpty(_currentUserId) && !string.IsNullOrEmpty(OtherUserId) && hubConnection is not null)
+            {
+                await hubConnection.SendAsync("SendMessage", _currentUserId, OtherUserId);
+            }
+
+
+            _newText = "";
+        }
+        finally
+        {
+            _sending = false;
+        }
+    }
+    private async Task SendOnEnter(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Send();
+        }
+    }
+
+  
+    private Task OnMessageSent(Message m) => InvokeAsync(() =>
+    {
+        if (m.SenderId != _currentUserId && m.ReceiverId != _currentUserId) return;
+
+        var otherId = m.SenderId == _currentUserId ? m.ReceiverId : m.SenderId;
+        if (_selectedUser?.Id == otherId && !_messages.Any(x => x.Id == m.Id))
+        {
+
+            _messages.Add(m);
+
+            StateHasChanged();
+        }
+    });
+
+    private static string DisplayName(ApplicationUser u)
+    {
+        if (!string.IsNullOrWhiteSpace(u.FullName)) return u.FullName;
+        if (!string.IsNullOrWhiteSpace(u.Name)) return u.Name;
+        return u.UserName ?? "Ukendt";
+    }
+
+    private static string FormatTime(DateTime t) =>
+        t.Date == DateTime.Today ? t.ToString("HH:mm") : t.ToString("dd/MM");
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection is not null)
+        {
+            await hubConnection.DisposeAsync();
+        }
+    }
+}

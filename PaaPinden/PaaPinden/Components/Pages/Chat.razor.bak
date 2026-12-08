@@ -1,0 +1,77 @@
+﻿@page "/chat"
+@rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager NavigationManager
+@inject IUserService UserService
+
+
+<h3>Chat Application</h3>
+
+<div>
+    <span class=""></span>
+    <input @bind="MessageInput" placeholder="Enter your message" @onkeypress="SendOnEnter" />
+    <button @onclick="SendMessage">Send</button>
+</div>
+
+<div style="margin-top: 20px;">
+    <h4>Messages:</h4>
+    <ul>
+        @foreach (var message in Messages)
+        {
+            <li>@message</li>
+        }
+    </ul>
+</div>
+
+@code {
+    private HubConnection? hubConnection;
+    private string? UserName;
+    private string? MessageInput;
+    private List<string> Messages = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        UserName = authState.User.Identity?.Name;
+
+        // Initialize SignalR connection
+        hubConnection = new HubConnectionBuilder()
+            .WithUrl(NavigationManager.ToAbsoluteUri("/chathub"))
+            .Build();
+
+        // Listen to incoming messages
+        hubConnection.On<string, string>("ReceiveMessage", (user, message) =>
+        {
+            Messages.Add($"{user}: {message}");
+            InvokeAsync(StateHasChanged);
+        });
+
+        // Start connection
+        await hubConnection.StartAsync();
+    }
+
+    private async Task SendMessage()
+    {
+        if (!string.IsNullOrEmpty(UserName) && !string.IsNullOrEmpty(MessageInput) && hubConnection is not null)
+        {
+            await hubConnection.SendAsync("SendMessage", UserName, MessageInput);
+            MessageInput = string.Empty;
+        }
+    }
+
+    private async Task SendOnEnter(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SendMessage();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection is not null)
+        {
+            await hubConnection.DisposeAsync();
+        }
+    }
+}

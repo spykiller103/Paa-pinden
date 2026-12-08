@@ -12,7 +12,9 @@ namespace PaaPinden.Persistence
         }
         public async Task<List<ApplicationUser>> GetAllUsersAsync()
         {
-            throw new NotImplementedException();
+            using PaaPindenContext context = new PaaPindenContext(_options);
+
+            return await context.Users.ToListAsync();
         }
 
         public async Task<ApplicationUser> GetUserByIdAsync(string id)

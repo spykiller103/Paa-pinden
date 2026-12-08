@@ -8,7 +8,6 @@ namespace PaaPinden.Data
     {
         public DbSet<Comment> Comments { get; set; }
         public DbSet<Message> Messages { get; set; }
-        public DbSet<DiagramTool> DiagramTools { get; set; }
         public DbSet<Project> Projects { get; set; }
         public DbSet<Pind> Pinds { get; set; }
         public DbSet<Recipe> Recipes { get; set; }

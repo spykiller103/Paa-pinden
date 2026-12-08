@@ -15,7 +15,7 @@
 
 <div class="post-card d-flex p-0 overflow-hidden" style="height: calc(100vh - 14rem); min-height: 420px;">
 
-    <!-- Venstre: liste over brugere -->
+   
     <aside class="d-flex flex-column border-end" style="width: 320px; min-width: 260px;">
         <div class="p-3">
             <div class="search-container w-100">
@@ -47,7 +47,7 @@
         </div>
     </aside>
 
-    <!-- Højre: den valgte samtale -->
+    
     <section class="d-flex flex-column flex-grow-1" style="min-width: 0;">
         @if (_selectedUser is null)
         {
@@ -68,7 +68,7 @@
                 </div>
             </div>
 
-            <!-- flex-column-reverse holder visningen nede ved den nyeste besked -->
+          
             <div class="d-flex flex-column-reverse flex-grow-1 overflow-auto">
                 <div class="d-flex flex-column px-3 py-2">
                     @if (!_messages.Any())

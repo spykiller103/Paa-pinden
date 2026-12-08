@@ -1,10 +1,14 @@
 ﻿@page "/projects"
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject ProjectService ProjectService
+@rendermode InteractiveServer
 
 <PageTitle>Mine projekter</PageTitle>
 
-<h1>Mine projekter</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Mine projekter</h1>
+    <a class="btn btn-primary" href="/projects/create">Nyt projekt</a>
+</div>
 
 @if (isLoading)
 {
@@ -17,13 +21,17 @@ else if (projects.Count == 0)
 else
 {
     <div class="row g-3">
-        @foreach (Project? project in projects)
+        @foreach (Project project in projects)
         {
             <div class="col-12 col-md-6 col-lg-4">
                 <div class="card h-100">
                     <div class="card-body">
                         <h2 class="card-title h5">@project.Name</h2>
                         <p class="card-text">@project.Description</p>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-primary btn-sm" href="/projects/create?id=@project.Id">Rediger</a>
+                            <button class="btn btn-outline-danger btn-sm" @onclick="() => DeleteProject(project)">Slet</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -34,6 +42,18 @@ else
 @code {
     private List<Project> projects = new();
     private bool isLoading = true;
+
+    private async Task DeleteProject(Project project)
+    {
+        AuthenticationState authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        string? userId = authenticationState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!string.IsNullOrEmpty(userId))
+        {
+            await ProjectService.DeleteProjectAsync(project.Id, userId);
+            projects.Remove(project);
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {

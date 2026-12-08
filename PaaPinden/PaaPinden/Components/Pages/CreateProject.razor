@@ -1,0 +1,273 @@
+@page "/projects/create"
+@rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ProjectService ProjectService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Nyt projekt</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="mb-1">Strikkedesigner</h1>
+        <p class="text-muted mb-0">Klik på en farve, og udfyld maskerne i dit mønster.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" href="/projects">Mine projekter</a>
+        <button class="btn btn-primary" @onclick="SaveProject" disabled="@diagramTool.isSaving">
+            @(diagramTool.isSaving ? "Gemmer..." : (ProjectId.HasValue ? "Gem ændringer" : "Gem projekt"))
+        </button>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(diagramTool.saveError))
+{
+    <div class="alert alert-danger" role="alert">@diagramTool.saveError</div>
+}
+
+<div class="project-settings">
+    <div class="project-setting">
+        <label for="project-name">Projektnavn</label>
+        <input id="project-name" class="form-control" @bind="diagramTool.projectName" />
+    </div>
+    <div class="project-setting">
+        <label for="yarn">Garn</label>
+        <select id="yarn" class="form-select" @bind="diagramTool.selectedYarn">
+            @foreach (string yarn in YarnOptions)
+            {
+                <option value="@yarn">@yarn</option>
+            }
+        </select>
+    </div>
+    <div class="project-setting">
+        <label for="needle-size">Pinde</label>
+        <select id="needle-size" class="form-select" @bind="diagramTool.selectedNeedleSize">
+            @foreach (string needleSize in NeedleSizes)
+            {
+                <option value="@needleSize">@needleSize</option>
+            }
+        </select>
+    </div>
+</div>
+
+<div class="card shadow-sm knitting-designer">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>@diagramTool.projectName</strong>
+        <span class="text-muted">@DiagramTool.Columns × @DiagramTool.Rows masker</span>
+    </div>
+
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+            <span class="fw-semibold me-2">Garnfarver</span>
+            @*Skal lave en knap til hver farve så når den er valgt kan du ændrer farven af celler,
+            samt lave et viskelæder og en knap til at slette alle farver i arket, brugt Radzen*@
+            @foreach (YarnColor color in YarnColors)
+            {
+                <RadzenButton class="@GetColorClass(color.Value)"
+                              Style="@($"background-color: {color.Value};")"
+                              Title="@color.Name"
+                              Click="@(() => SelectColor(color.Value))" />
+            }
+            <RadzenButton Text="Viskelæder"
+                          ButtonStyle="ButtonStyle.Light"
+                          Size="ButtonSize.Small"
+                          Click="@(() => SelectColor(string.Empty))" />
+            <RadzenButton Text="Ryd felt"
+                          ButtonStyle="ButtonStyle.Secondary"
+                          Size="ButtonSize.Small"
+                          class="ms-auto"
+                          Click="ClearGrid" />
+        </div>
+
+        <div class="text-muted small mb-2">
+            Valgt farve:
+            <span class="selected-color-preview"
+                  style="@($"background-color: {(string.IsNullOrEmpty(diagramTool.selectedColor) ? "#fffdf9" : diagramTool.selectedColor)};")"></span>
+            @(string.IsNullOrEmpty(diagramTool.selectedColor) ? "Ingen farve" : diagramTool.selectedColor)
+        </div>
+
+        @*Tegne værktøjet, så længe du holder din lmb nede skal den tegne på de celler du hover over*@
+        <div class="knitting-grid"
+             style="@($"--grid-columns: {DiagramTool.Columns};")"
+             @onpointerup="StopPainting"
+             @onpointerleave="StopPainting">
+            @for (int row = 0; row < DiagramTool.Rows; row++)
+            {
+                <div class="row-label">@(row + 1)</div>
+                @for (int column = 0; column < DiagramTool.Columns; column++)
+                {
+                    int currentRow = row;
+                    int currentColumn = column;
+                    string cellColor = diagramTool.cells[currentRow, currentColumn];
+                    <button class="knitting-cell"
+                            style="@($"background-color: {(string.IsNullOrEmpty(cellColor) ? "#fffdf9" : cellColor)};")"
+                            title="row @(currentRow + 1), mask @(currentColumn + 1)"
+                            @onpointerdown="@(() => StartPainting(currentRow, currentColumn))"
+                            @onpointerenter="@(() => ContinuePainting(currentRow, currentColumn))"
+                            @onpointerup="StopPainting"
+                            @onpointerdown:preventDefault="true"></button>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+
+    public DiagramTool? diagramTool = new();
+    
+    
+
+
+
+    [SupplyParameterFromQuery(Name = "id")]
+    private int? ProjectId { get; set; }
+
+    private static readonly string[] YarnOptions = ["Bomuld", "Merinould", "Uld", "Akryl", "Alpaka"];
+    private static readonly string[] NeedleSizes = ["2 mm", "2,5 mm", "3 mm", "3,5 mm", "4 mm", "4,5 mm", "5 mm", "6 mm", "8 mm"];
+
+    private static readonly YarnColor[] YarnColors =
+    [
+        new("Vinrød", "#573b3a"),
+        new("Rust", "#ad4b3b"),
+        new("Karamel", "#d89b5c"),
+        new("Gul", "#e0bd5a"),
+        new("Grøn", "#788e6b"),
+        new("Blå", "#6e8998")
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!ProjectId.HasValue)
+        {
+            return;
+        }
+
+        try
+        {
+            AuthenticationState authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            string? userId = authenticationState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            Project? project = await ProjectService.GetProjectByIdAsync(ProjectId.Value);
+
+            if (project is null || project.ApplicationUserId != userId)
+            {
+                diagramTool.saveError = "Projektet blev ikke fundet.";
+                ProjectId = null;
+                return;
+            }
+
+            diagramTool.projectName = project.Name;
+            LoadGrid(project.GridColorsJson);
+        }
+        catch (Exception exception)
+        {
+            diagramTool.saveError = exception.InnerException?.Message ?? exception.Message;
+        }
+    }
+
+    private void SelectColor(string color)
+    {
+        diagramTool.selectedColor = color;
+    }
+
+    private void PaintCell(int row, int column)
+    {
+        diagramTool.cells[row, column] = diagramTool.selectedColor;
+    }
+
+    private void StartPainting(int row, int column)
+    {
+        diagramTool.isPainting = true;
+        PaintCell(row, column);
+    }
+
+    private void ContinuePainting(int row, int column)
+    {
+        if (diagramTool.isPainting)
+        {
+            PaintCell(row, column);
+        }
+    }
+
+    private void StopPainting()
+    {
+        diagramTool.isPainting = false;
+    }
+
+    private void ClearGrid()
+    {
+        Array.Clear(diagramTool.cells);
+    }
+
+    private async Task SaveProject()
+    {
+        diagramTool.isSaving = true;
+        diagramTool.saveError = null;
+
+        try
+        {
+            AuthenticationState authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            string? userId = authenticationState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                diagramTool.saveError = "Du skal være logget ind for at gemme et projekt.";
+                return;
+            }
+
+            if (ProjectId.HasValue)
+            {
+                await ProjectService.UpdateProjectAsync(
+                    ProjectId.Value,
+                    diagramTool.projectName,
+                    diagramTool.selectedYarn,
+                    diagramTool.selectedNeedleSize,
+                    userId,
+                    diagramTool.cells);
+            }
+            else
+            {
+                await ProjectService.CreateProjectAsync(
+                    diagramTool.projectName,
+                    diagramTool.selectedYarn,
+                    diagramTool.selectedNeedleSize,
+                    userId,
+                    diagramTool.cells);
+            }
+
+            NavigationManager.NavigateTo("/projects");
+        }
+        catch (Exception exception)
+        {
+            diagramTool.saveError = exception.InnerException?.Message ?? exception.Message;
+        }
+        finally
+        {
+            diagramTool.isSaving = false;
+        }
+    }
+
+    private void LoadGrid(string gridJson)
+    {
+        string[][]? grid = System.Text.Json.JsonSerializer.Deserialize<string[][]>(gridJson);
+
+        if (grid is null)
+        {
+            return;
+        }
+
+        for (int row = 0; row < Math.Min(DiagramTool.Rows, grid.Length); row++)
+        {
+            for (int column = 0; column < Math.Min(DiagramTool.Columns, grid[row].Length); column++)
+            {
+                diagramTool.cells[row, column] = grid[row][column] ?? string.Empty;
+            }
+        }
+    }
+
+    private string GetColorClass(string color)
+    {
+        return diagramTool.selectedColor == color ? "yarn-color selected" : "yarn-color";
+    }
+
+    private record YarnColor(string Name, string Value);
+}

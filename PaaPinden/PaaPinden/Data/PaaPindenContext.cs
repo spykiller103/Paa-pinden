@@ -7,7 +7,6 @@ namespace PaaPinden.Data
     public class PaaPindenContext : IdentityDbContext<ApplicationUser>
     {
         public DbSet<Comment> Comments { get; set; }
-        public DbSet<DiagramTool> DiagramTools { get; set; }
         public DbSet<Project> Projects { get; set; }
         public DbSet<Pind> Pinds { get; set; }
         public DbSet<Recipe> Recipes { get; set; }
@@ -38,12 +37,6 @@ namespace PaaPinden.Data
                 .WithOne(p => p.ApplicationUser)
                 .HasForeignKey(p => p.ApplicationUserId)
                 .IsRequired();
-
-            builder.Entity<DiagramTool>()
-                .HasMany(d => d.Projects)
-                .WithOne(p => p.DiagramTool)
-                .HasForeignKey(p => p.DiagramToolId)
-                .IsRequired(false);
 
             builder.Entity<Project>()
                 .HasOne(p => p.ApplicationUser)

@@ -17,9 +17,7 @@ namespace PaaPinden.Persistence
         {
             PaaPindenContext? context = new PaaPindenContext(_options);
 
-            return await context.Projects
-                .Include(project => project.DiagramTool)
-                .ToListAsync();
+            return await context.Projects.ToListAsync();
         }
 
         public async Task<List<Project>> GetProjectsByUserIdAsync(string userId)
@@ -28,7 +26,6 @@ namespace PaaPinden.Persistence
 
             return await context.Projects
                 .Where(project => project.ApplicationUserId == userId)
-                .Include(project => project.DiagramTool)
                 .ToListAsync();
         }
 
@@ -37,23 +34,73 @@ namespace PaaPinden.Persistence
              PaaPindenContext? context = new PaaPindenContext(_options);
 
             return await context.Projects
-                .Include(project => project.DiagramTool)
                 .FirstOrDefaultAsync(project => project.Id == id);
         }
 
-        public async Task CreateProjectAsync(Project project)
+        public async Task CreateProjectAsync(string name, string yarn, string needleSize, string userId, string[,] cells)
         {
+            Project project = new()
+            {
+                Name = name,
+                Description = $"{yarn}, pinde {needleSize}",
+                GridColorsJson = SerializeGrid(cells),
+                ApplicationUserId = userId
+            };
+
             PaaPindenContext? context = new PaaPindenContext(_options);
 
             context.Projects.Add(project);
             await context.SaveChangesAsync();
         }
 
-        public async Task DeleteProjectAsync(Project project)
+        public async Task UpdateProjectAsync(int id, string name, string yarn, string needleSize, string userId, string[,] cells)
         {
             PaaPindenContext? context = new PaaPindenContext(_options);
+            Project? project = await context.Projects
+                .FirstOrDefaultAsync(project => project.Id == id && project.ApplicationUserId == userId);
 
-            context.Projects.Remove(project);
+            if (project is null)
+            {
+                return;
+            }
+
+            project.Name = name;
+            project.Description = $"{yarn}, pinde {needleSize}";
+            project.GridColorsJson = SerializeGrid(cells);
+
+            await context.SaveChangesAsync();
+        }
+
+        private static string SerializeGrid(string[,] cells)
+        {
+            int rows = cells.GetLength(0);
+            int columns = cells.GetLength(1);
+            string[][] grid = new string[rows][];
+
+            for (int row = 0; row < rows; row++)
+            {
+                grid[row] = new string[columns];
+
+                for (int column = 0; column < columns; column++)
+                {
+                    grid[row][column] = cells[row, column] ?? string.Empty;
+                }
+            }
+
+            return System.Text.Json.JsonSerializer.Serialize(grid);
+        }
+
+        public async Task DeleteProjectAsync(int id, string userId)
+        {
+            PaaPindenContext? context = new PaaPindenContext(_options);
+            Project? project = await context.Projects
+                .FirstOrDefaultAsync(project => project.Id == id && project.ApplicationUserId == userId);
+
+            if (project is not null)
+            {
+                context.Projects.Remove(project);
+            }
+
             await context.SaveChangesAsync();
         }
     }

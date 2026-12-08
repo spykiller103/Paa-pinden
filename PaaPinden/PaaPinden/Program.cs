@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using PaaPinden.Data;
 using PaaPinden.Persistence;
 using PaaPinden.Service;
-
+using Radzen;
 namespace PaaPinden
 {
     public class Program
@@ -22,6 +22,7 @@ namespace PaaPinden
 
             // Add services to the container.
             builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+            builder.Services.AddRadzenComponents();
 
             builder.Services.AddCascadingAuthenticationState();
 

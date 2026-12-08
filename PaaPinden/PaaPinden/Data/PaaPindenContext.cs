@@ -10,6 +10,7 @@ namespace PaaPinden.Data
         public DbSet<Project> Projects { get; set; }
         public DbSet<Pind> Pinds { get; set; }
         public DbSet<Recipe> Recipes { get; set; }
+        public DbSet<Follow> Follows { get; set; }
 
         public PaaPindenContext(DbContextOptions<PaaPindenContext> options) : base(options)
         {
@@ -26,17 +27,46 @@ namespace PaaPinden.Data
                 .HasForeignKey(c => c.PindId)
                 .IsRequired(false);
 
+            builder.Entity<Pind>()
+                .HasMany(p => p.LikedBy)
+                .WithMany(u => u.LikedPinds)
+                .UsingEntity(j => j.ToTable("PindLikes"));
+
             builder.Entity<Recipe>()
                 .HasMany(r => r.Comments)
                 .WithOne(c => c.Recipe)
                 .HasForeignKey(c => c.RecipeId)
                 .IsRequired(false);
 
+            builder.Entity<Recipe>()
+                .HasOne(r => r.ApplicationUser)
+                .WithMany(a => a.Recipes)
+                .HasForeignKey(r => r.ApplicationUserId)
+                .IsRequired();
+
             builder.Entity<ApplicationUser>()
                 .HasMany(a => a.Pinds)
                 .WithOne(p => p.ApplicationUser)
                 .HasForeignKey(p => p.ApplicationUserId)
-                .IsRequired();
+                .IsRequired()
+                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<ApplicationUser>()
+                .HasMany(a => a.Comments)
+                .WithOne(c => c.ApplicationUser)
+                .HasForeignKey(c => c.ApplicationUserId);
+
+            builder.Entity<Follow>()
+                .HasOne(f => f.Follower)
+                .WithMany(f => f.Following)
+                .HasForeignKey(f => f.FollowerUserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder.Entity<Follow>()
+                .HasOne(f => f.Following)
+                .WithMany(f => f.Followers)
+                .HasForeignKey(f => f.FollowingUserId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.Entity<Project>()
                 .HasOne(p => p.ApplicationUser)

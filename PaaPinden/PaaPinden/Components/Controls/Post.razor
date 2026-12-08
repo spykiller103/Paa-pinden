@@ -1,0 +1,100 @@
+﻿@rendermode InteractiveServer
+
+@inject ICurrentUserService currentUserService
+@inject IFollowService followService
+@inject IUserService userService
+@inject IPindService pindService
+@inject IPostService postService
+
+<div class="post-card">
+    @* The header of the post *@
+    @if (PostingUser != null)
+    {
+        <div class="post-header">
+            <div class="post-header-left">
+                <img src="@PostingUser.ProfilePicture" alt="Profilbillede" class="avatar" />
+
+                <div class="post-user-info">
+                    <span class="post-author">@PostingUser.FullName</span>
+                    <span class="post-info">Odense C · @Posting.PostDate</span>
+                </div>
+            </div>
+
+            <button @onclick="Follow" class="follow-btn">Følg</button>
+        </div>
+    }
+
+    @*
+            Post-image and description
+        *@
+    <div class="post-body">
+        <img src="@Posting.MediaPath" alt="Opslagsbillede" class="post-image" />
+        <p class="post-text">@Posting.Description</p>
+    </div>
+
+    @*
+            This is: likes, comments and share buttons
+        *@
+    <div class="post-actions">
+        <button class="action-btn" @onclick="ToggleLikeAsync">@(IsLiked ? "❤️" : "🤍")</button>
+        <span class="LikesNumber">@Posting.LikedBy.Count</span>
+
+        <button class="action-btn" @onclick="ToggleComments">💬</button>
+        <span class="CommentsNumber">@Posting.Comments.Count</span>
+    </div>
+
+
+    @*
+            Commentsection
+        *@
+        <div class="comments-section">
+           
+                @if (showComments)
+                {
+                    @*  OnCommentAdded is an eventcallback that notifies the parent(PindCard) to run the parents method *@
+                    <AddComment Comments="Posting.Comments" OnCommentAdded="AddCommentAsync" />
+                }
+        </div>
+</div>
+
+@code {
+    [EditorRequired]
+    [Parameter]
+    public PostDTO Posting { get; set; }
+    private ApplicationUser? PostingUser { get; set; }
+    private string? currentUserId;
+
+    private bool Following { get; set; }
+
+
+    private bool IsLiked => Posting.LikedBy.Contains(currentUserId);
+    private bool showComments;
+
+    protected override async Task OnInitializedAsync()
+    {
+        PostingUser = await userService.GetUserByIdAsync(Posting.ApplicationUserId);
+        currentUserId = await currentUserService.GetUserIdAsync();
+    }
+
+    private async Task Follow()
+    {
+        string? currentUserId = await currentUserService.GetUserIdAsync();
+
+        if (currentUserId != null)
+            await followService.FollowAsync(currentUserId, Posting.ApplicationUserId);
+    }
+
+    public async Task ToggleLikeAsync()
+    {
+        await pindService.ToggleLikeAsync(Posting.Id);
+        Posting = await postService.GetPostById(Posting.Id, Posting.PostCategory);
+    }
+
+    private void ToggleComments() => showComments = !showComments;
+
+    private async Task AddCommentAsync(string text)
+    {
+        await pindService.AddCommentAsync(Posting.Id, text);
+        Posting = await postService.GetPostById(Posting.Id, Posting.PostCategory);
+    }
+}

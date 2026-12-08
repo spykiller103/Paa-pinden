@@ -18,6 +18,7 @@
     <PackageReference Include="Mapster" Version="10.0.14" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.14" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -30,6 +31,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <PackageReference Include="Radzen.Blazor" Version="13.4.0" />
+    <PackageReference Include="MudBlazor" Version="9.10.0" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.19.0" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
   </ItemGroup>
@@ -37,6 +39,7 @@
   <ItemGroup>
     <Folder Include="Services\" />
     <Folder Include="wwwroot\ProfilePictures\" />
+    <Folder Include="wwwroot\Content\Images\" />
   </ItemGroup>
 
 </Project>

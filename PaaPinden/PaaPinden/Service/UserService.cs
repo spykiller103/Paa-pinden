@@ -4,7 +4,7 @@ using PaaPinden.Data;
 
 namespace PaaPinden.Service
 {
-    public class UserService
+    public class UserService : IUserService
     {
 
         private readonly IUserRepo _userRepo;
@@ -16,7 +16,7 @@ namespace PaaPinden.Service
         {
             return await _userRepo.GetAllUsersAsync();
         }
-        public async Task<ApplicationUser> GetUserByIdAsync(int id)
+        public async Task<ApplicationUser> GetUserByIdAsync(string id)
         {
             return await _userRepo.GetUserByIdAsync(id);
         }

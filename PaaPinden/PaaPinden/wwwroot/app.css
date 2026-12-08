@@ -75,6 +75,9 @@ h1:focus {
     margin: 20px auto;
 }
 
+
+/*Post CSS*/
+
 .post-card {
     background-color: #FFFFFF;
     border: 1px solid #EFE8E1;
@@ -86,16 +89,27 @@ h1:focus {
 
 .post-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
     margin-bottom: 10px;
+}
+
+.post-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    overflow: visible;
 }
 
 .avatar {
     width: 40px;
     height: 40px;
+    min-width: 40px;
+    min-height: 40px;
     border-radius: 50%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center;
 }
 
 .follow-btn {
@@ -134,6 +148,15 @@ h1:focus {
     color: #555;
 }
 
+.post-info {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.post-user-info {
+    display: flex;
+    flex-direction: column;
+}
 /*
     Comments-style
 */
@@ -257,3 +280,14 @@ main {
         color: #8c7970;
         opacity: 0.9;
     }
+    margin: 0; 
+}
+.category-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.category-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(72, 42, 37, 0.10);
+
+}

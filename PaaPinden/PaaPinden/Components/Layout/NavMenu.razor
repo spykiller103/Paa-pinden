@@ -1,10 +1,10 @@
-﻿@using Microsoft.AspNetCore.Identity
-@using PaaPinden.Data
-@using Microsoft.AspNetCore.Components.Authorization
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Identity
 
 @implements IDisposable
 @inject NavigationManager NavigationManager
-@inject UserManager<ApplicationUser> UserManager
+@inject ICurrentUserService currentUserService
+@inject IUserRepo UserRepo
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 <div class="navbar-container">
@@ -31,11 +31,16 @@
                     <span class="bi bi-people custom-icon-transformer" aria-hidden="true"></span> Følgere
                 </NavLink>
             </div>
-    
+ 
             <AuthorizeView>
                 <Authorized>
                     <div class="nav-item px-3">
-                        <NavLink class="nav-link" href="createPost">
+                        <NavLink class="@Messages" href="messages">
+                            <span class="bi bi-chat" aria-hidden="true"></span> Beskeder
+                        </NavLink>
+                    </div>
+                    <div class="nav-item px-3">
+                        <NavLink class="@CreatePostActive" href="createPost">
                             <span class="bi bi-plus-lg custom-icon-transformer" aria-hidden="true"></span> Opret opslag
                         </NavLink>
                     </div>
@@ -45,6 +50,7 @@
                             <span class="bi bi-collection custom-icon-transformer" aria-hidden="true"></span> Projekter
                         </NavLink>
                     </div>
+                    
 
                     <div class="nav-item px-3">
                         <NavLink class="nav-link" href="savedposts">
@@ -93,18 +99,17 @@
 @code {
     private ApplicationUser? currentUser;
     private string? currentUrl;
-    
+
     protected override async Task OnInitializedAsync()
     {
         currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         NavigationManager.LocationChanged += OnLocationChanged;
 
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var claimsPrincipal = authState.User;
+        string? userId = await currentUserService.GetUserIdAsync();
 
-        if (claimsPrincipal.Identity?.IsAuthenticated == true)
+        if (userId != null)
         {
-            currentUser = await UserManager.GetUserAsync(claimsPrincipal);
+            currentUser = await UserRepo.GetUserByIdAsync(userId);
         }
     }
 
@@ -121,4 +126,11 @@
 
     private string FollowersOrFollowingActive =>
         NavigationManager.Uri.ToLower().Contains("/followers") || NavigationManager.Uri.ToLower().Contains("/following") ? "nav-link active" : "nav-link";
+
+    private string CreatePostActive =>
+        NavigationManager.Uri.ToLower().Contains("/createpost") ||
+        NavigationManager.Uri.ToLower().Contains("/createrecipe") ||
+        NavigationManager.Uri.ToLower().Contains("/createpind") ? "nav-link active" : "nav-link";
+
+     private string Messages => NavigationManager.Uri.ToLower().Contains("/messages") ? "nav-link active" : "nav-link";
 }

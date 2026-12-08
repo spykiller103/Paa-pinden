@@ -1,0 +1,47 @@
+﻿@page "/profile/edit"
+@attribute [Authorize]
+@inject UserManager<ApplicationUser> UserManager
+@inject ICurrentUserService currentUserService
+@inject IFileUploadService fileUploadService
+@inject NavigationManager navigationManager
+
+<div class="profile-wrapper">
+    <div class="profile-card">
+        <h3>Rediger profil</h3>
+        <EditForm Model="editModel" enctype="multipart/form-data" FormName="formEditProfile" OnValidSubmit="SaveProfileAsync">
+            <div class="mb-3">
+                <label class="form-label">Skift profilbillede</label>
+                <InputFile name="editModel.NewPicture" class="form-control" accept="image/*" />
+            </div>
+
+            <button type="submit" class="edit-profile-btn">Gem ændringer</button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm(FormName = "formEditProfile")]
+    private EditProfileModel? editModel { get; set; }
+
+    protected override void OnInitialized() => editModel ??= new();
+
+    private async Task SaveProfileAsync()
+    {
+        string? userId = await currentUserService.GetUserIdAsync();
+        if (userId is null) return;
+
+        var user = await UserManager.FindByIdAsync(userId);
+        if (user is not null && editModel?.NewPicture is not null)
+        {
+            user.ProfilePicture = await fileUploadService.SaveFileAsync(editModel.NewPicture, PostCategory.Pind);
+            await UserManager.UpdateAsync(user);
+        }
+
+        navigationManager.NavigateTo("/profile");
+    }
+
+    public class EditProfileModel
+    {
+        public IFormFile? NewPicture { get; set; }
+    }
+}

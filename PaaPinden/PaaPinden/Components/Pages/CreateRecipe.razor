@@ -32,6 +32,9 @@
     <label>Beskrivelse</label>
     <InputTextArea @bind-Value="recipeDTO.Description" class="form-control" />
 
+    <label for="time-usage">Tidsforbrug (timer:minutter)</label>
+    <InputDate id="time-usage" @bind-Value="recipeDTO.TimeUsage" Type="InputDateType.Time" class="form-control" />
+
     <button type="submit">Slå op</button>
 </EditForm>
 

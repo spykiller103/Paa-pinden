@@ -38,7 +38,7 @@ namespace PaaPinden.Service
             {
                 MediaPath = mediaPath,
                 Description = dto.Description,
-                TimeUsage = dto.TimeUsage ?? TimeOnly.MinValue,
+                TimeUsage = dto.TimeUsage ?? throw new ArgumentException("Du skal angive tidsforbruget."),
                 KnittingNeedleSize = knittingNeedleSize,
                 Material = material,
                 PostDate = DateTime.Now,

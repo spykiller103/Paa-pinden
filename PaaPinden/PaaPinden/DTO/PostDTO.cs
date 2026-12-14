@@ -17,5 +17,6 @@ namespace PaaPinden.DTO
 
         public TimeOnly? TimeUsage { get; set; }
         public double? KnittingNeedleSize { get; set; }
+        public string? Material { get; set; }
     }
 }

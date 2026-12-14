@@ -47,6 +47,7 @@ namespace PaaPinden.Service
                 MediaPath = r.MediaPath,
                 TimeUsage = r.TimeUsage,
                 KnittingNeedleSize = r.KnittingNeedleSize,
+                Material = r.Material,
                 LikedBy = r.LikedBy.Select(u => u.Id).ToList(),
                 Comments = r.Comments
             }));
@@ -92,6 +93,7 @@ namespace PaaPinden.Service
                         MediaPath = recipe.MediaPath,
                         TimeUsage = recipe.TimeUsage,
                         KnittingNeedleSize = recipe.KnittingNeedleSize,
+                        Material = recipe.Material,
                         LikedBy = recipe.LikedBy.Select(u => u.Id).ToList(),
                         Comments = recipe.Comments
                     };

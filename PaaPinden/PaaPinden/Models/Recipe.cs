@@ -11,6 +11,7 @@ namespace PaaPinden.Models
         public DateTime PostDate { get; set; }
         public int Like { get; set; }
 
+        public string Material { get; set; } = string.Empty;
         public TimeOnly TimeUsage { get; set; }
         public double KnittingNeedleSize { get; set; }
 

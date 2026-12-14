@@ -36,10 +36,12 @@
         @if (Posting.PostCategory == PostCategory.Recipe)
         {
             <div class="recipe-info mb-3">
-                <span>🧶 Strikkepindestørrelse: @Posting.KnittingNeedleSize mm</span>
-                <span>⏱️ Tidsforbrug: @Posting.TimeUsage</span>
+                <span>⏱️ Tid: @Posting.TimeUsage</span>
+                <span>🧶 Pinde: @Posting.KnittingNeedleSize mm</span>
+                <span>🧵 Materiale: @Posting.Material</span>
             </div>
         }
+
         <img src="@Posting.MediaPath" alt="Opslagsbillede" class="post-image" />
         <p class="post-text">@Posting.Description</p>
     </div>

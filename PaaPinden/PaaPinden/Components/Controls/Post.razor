@@ -33,6 +33,13 @@
             Post-image and description
         *@
     <div class="post-body">
+        @if (Posting.PostCategory == PostCategory.Recipe)
+        {
+            <div class="recipe-info mb-3">
+                <span>🧶 Strikkepindestørrelse: @Posting.KnittingNeedleSize mm</span>
+                <span>⏱️ Tidsforbrug: @Posting.TimeUsage</span>
+            </div>
+        }
         <img src="@Posting.MediaPath" alt="Opslagsbillede" class="post-image" />
         <p class="post-text">@Posting.Description</p>
     </div>
@@ -52,14 +59,14 @@
     @*
             Commentsection
         *@
-        <div class="comments-section">
+    <div class="comments-section">
            
-                @if (showComments)
-                {
-                    @*  OnCommentAdded is an eventcallback that notifies the parent(PindCard) to run the parents method *@
-                    <AddComment Comments="Posting.Comments" OnCommentAdded="AddCommentAsync" />
-                }
-        </div>
+        @if (showComments)
+        {
+            @*  OnCommentAdded is an eventcallback that notifies the parent(PindCard) to run the parents method *@
+            <AddComment Comments="Posting.Comments" OnCommentAdded="AddCommentAsync" />
+        }
+    </div>
 </div>
 
 @code {

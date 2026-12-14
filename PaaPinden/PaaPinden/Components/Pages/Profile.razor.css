@@ -3,7 +3,6 @@
     margin: 24px auto;
 }
 
-
 .profile-card {
     background-color: #FFFFFF;
     border: 1px solid #EFE8E1;
@@ -128,7 +127,6 @@
         border-bottom: 2px solid #9E473B;
     }
 
-
 .post-card {
     background-color: #FFFFFF;
     border: 1px solid #EFE8E1;
@@ -189,7 +187,6 @@
     color: #555;
 }
 
-
 .profile-posts-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -198,6 +195,7 @@
 }
 
 .profile-grid-item {
+    display: block;
     aspect-ratio: 1 / 1;
     overflow: hidden;
     border-radius: 12px;
@@ -226,7 +224,6 @@
     font-size: 14px;
 }
 
-
 .post-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -246,7 +243,7 @@
     overflow-y: auto;
 }
 
-    .post-modal-content .post-card {
+    .post-modal-content ::deep .post-card {
         margin-bottom: 0;
     }
 
@@ -264,6 +261,10 @@
     font-weight: bold;
     cursor: pointer;
     z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
 }
 
     .post-modal-close:hover {

@@ -14,5 +14,8 @@ namespace PaaPinden.DTO
 
         public List<string> LikedBy { get; set; } = new();
         public List<Comment> Comments { get; set; } = new();
+
+        public TimeOnly? TimeUsage { get; set; }
+        public double? KnittingNeedleSize { get; set; }
     }
 }

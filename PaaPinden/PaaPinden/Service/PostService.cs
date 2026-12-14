@@ -1,4 +1,4 @@
-﻿using Mapster;
+﻿
 using PaaPinden.DTO;
 using PaaPinden.Models;
 using PaaPinden.Persistence;
@@ -23,8 +23,7 @@ namespace PaaPinden.Service
             List<PostDTO> posts = new List<PostDTO>();
 
             IEnumerable<Pind> pinds = await _pindRepo.GetAllPindsAsync();
-            //IEnumerable<Project> projects = await _projectRepo.GetAllProjectsAsync();
-            //IEnumerable<Recipe> recipes = await _recipeRepo.GetAllRecipesAsync();
+            IEnumerable<Recipe> recipes = await _recipeRepo.GetAllRecipesAsync();
 
             posts.AddRange(pinds.Select(p => new PostDTO
             {
@@ -37,21 +36,35 @@ namespace PaaPinden.Service
                 LikedBy = p.LikedBy.Select(u => u.Id).ToList(),
                 Comments = p.Comments
             }));
-            //posts.AddRange(projects.Select(p => p.Adapt<PostDTO>()));
-            //posts.AddRange(recipes.Select(p => p.Adapt<PostDTO>()));
+
+            posts.AddRange(recipes.Select(r => new PostDTO
+            {
+                Id = r.Id,
+                PostCategory = r.PostCategory,
+                ApplicationUserId = r.ApplicationUserId,
+                PostDate = r.PostDate,
+                Description = r.Description,
+                MediaPath = r.MediaPath,
+                TimeUsage = r.TimeUsage,
+                KnittingNeedleSize = r.KnittingNeedleSize,
+                LikedBy = r.LikedBy.Select(u => u.Id).ToList(),
+                Comments = r.Comments
+            }));
 
             return posts.OrderByDescending(p => p.PostDate).ToList();
         }
 
-        public async Task<PostDTO> GetPostById(int id, PostCategory postCategory)
+        public async Task<PostDTO?> GetPostById(int id, PostCategory postCategory)
         {
-            PostDTO? post;
             switch (postCategory)
             {
                 case PostCategory.Pind:
                     Pind? pind = await _pindRepo.GetPindByIdAsync(id);
-                    
-                    post = new PostDTO
+
+                    if (pind == null)
+                        return null;
+
+                    return new PostDTO
                     {
                         Id = pind.Id,
                         PostCategory = pind.PostCategory,
@@ -62,11 +75,28 @@ namespace PaaPinden.Service
                         LikedBy = pind.LikedBy.Select(u => u.Id).ToList(),
                         Comments = pind.Comments
                     };
-                    return post;
 
                 case PostCategory.Recipe:
-                    break;
+                    Recipe? recipe = await _recipeRepo.GetRecipeByIdAsync(id);
+
+                    if (recipe == null)
+                        return null;
+
+                    return new PostDTO
+                    {
+                        Id = recipe.Id,
+                        PostCategory = recipe.PostCategory,
+                        ApplicationUserId = recipe.ApplicationUserId,
+                        PostDate = recipe.PostDate,
+                        Description = recipe.Description,
+                        MediaPath = recipe.MediaPath,
+                        TimeUsage = recipe.TimeUsage,
+                        KnittingNeedleSize = recipe.KnittingNeedleSize,
+                        LikedBy = recipe.LikedBy.Select(u => u.Id).ToList(),
+                        Comments = recipe.Comments
+                    };
             }
+
             return null;
         }
     }

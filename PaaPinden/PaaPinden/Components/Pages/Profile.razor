@@ -8,6 +8,7 @@
 @inject ICurrentUserService currentUserService
 @inject IUserService userService
 @inject IPostService postService
+@inject IFollowService followService
 
 @if (currentUser is not null)
 {
@@ -36,12 +37,12 @@
                 </div>
 
                 <div class="stat-item">
-                    <span class="stat-number">@currentUser.Followers.Count</span>
+                    <span class="stat-number">@followersCount</span>
                     <span class="stat-label">Følgere</span>
                 </div>
 
                 <div class="stat-item">
-                    <span class="stat-number">@currentUser.Following.Count</span>
+                    <span class="stat-number">@followingCount</span>
                     <span class="stat-label">Følger</span>
                 </div>
             </div>
@@ -83,6 +84,8 @@
 
     private ApplicationUser? currentUser;
     private List<PostDTO> posts = new();
+    private int followersCount;
+    private int followingCount;
 
     private PostDTO? SelectedPost =>
         posts.FirstOrDefault(p => p.Id == PostId);
@@ -95,6 +98,8 @@
             return;
 
         currentUser = await userService.GetUserByIdAsync(userId);
+        followersCount = await followService.GetFollowersCountAsync(userId);
+        followingCount = await followService.GetFollowingCountAsync(userId);
 
         var allPosts = await postService.GetAllPosts();
 

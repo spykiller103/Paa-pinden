@@ -107,6 +107,10 @@ namespace PaaPindenUnitTest
 
             Assert.AreEqual(1, await context.Follows.CountAsync());
             Assert.IsTrue(await followRepo.IsFollowingAsync(follower.Id, userToFollow.Id));
+            Assert.AreEqual(0, await followRepo.GetFollowersCountAsync(follower.Id));
+            Assert.AreEqual(1, await followRepo.GetFollowingCountAsync(follower.Id));
+            Assert.AreEqual(1, await followRepo.GetFollowersCountAsync(userToFollow.Id));
+            Assert.AreEqual(0, await followRepo.GetFollowingCountAsync(userToFollow.Id));
 
             await followRepo.RemoveFollowAsync(follower, userToFollow);
 

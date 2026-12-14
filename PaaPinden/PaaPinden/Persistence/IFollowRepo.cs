@@ -11,5 +11,6 @@ namespace PaaPinden.Persistence
         Task<bool> IsFollowingAsync(string followerUserId, string followingUserId);
         Task<int> GetFollowersCountAsync(string userId);
         Task<int> GetFollowingCountAsync(string userId);
+        Task<List<string>> GetFollowingUserIdsAsync(string userId);
     }
 }

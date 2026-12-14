@@ -6,11 +6,11 @@ namespace PaaPinden.Persistence
 {
     public class FollowRepo : IFollowRepo
     {
-        private readonly PaaPindenContext _context;
+        private readonly IDbContextFactory<PaaPindenContext> _contextFactory;
 
-        public FollowRepo(PaaPindenContext context)
+        public FollowRepo(IDbContextFactory<PaaPindenContext> contextFactory)
         {
-            _context = context;
+            _contextFactory = contextFactory;
         }
         public async Task AddFollowAsync(ApplicationUser currentUser, ApplicationUser userToFollow)
         {
@@ -22,26 +22,29 @@ namespace PaaPinden.Persistence
 
             Follow follow = new Follow(currentUser, userToFollow);
 
-            _context.Follows.Add(follow);
+            await using PaaPindenContext context = await _contextFactory.CreateDbContextAsync();
+            context.Follows.Add(follow);
 
-            await _context.SaveChangesAsync();
+            await context.SaveChangesAsync();
 
         }
         public async Task RemoveFollowAsync(ApplicationUser user, ApplicationUser userToUnfollow)
         {
-            Follow? follow = await _context.Follows
+            await using PaaPindenContext context = await _contextFactory.CreateDbContextAsync();
+            Follow? follow = await context.Follows
                 .SingleOrDefaultAsync(f => f.FollowerUserId == user.Id && f.FollowingUserId == userToUnfollow.Id);
 
             if (follow is not null)
             {
-                _context.Follows.Remove(follow);
-                await _context.SaveChangesAsync();
+                context.Follows.Remove(follow);
+                await context.SaveChangesAsync();
             }
         }
 
         public async Task<List<ApplicationUser>> GetFollowersAsync(ApplicationUser user)
         {
-            return await _context.Follows
+            await using PaaPindenContext context = await _contextFactory.CreateDbContextAsync();
+            return await context.Follows
                 .Where(f => f.FollowingUserId == user.Id)
                 .Select(f => f.Follower)
                 .ToListAsync();
@@ -49,26 +52,39 @@ namespace PaaPinden.Persistence
 
         public async Task<List<ApplicationUser>> GetFollowingAsync(ApplicationUser user)
         {
-            return await _context.Follows
+            await using PaaPindenContext context = await _contextFactory.CreateDbContextAsync();
+            return await context.Follows
                 .Where(f => f.FollowerUserId == user.Id)
                 .Select(f => f.Following)
                 .ToListAsync();
         }
 
-        public Task<bool> IsFollowingAsync(string followerUserId, string followingUserId)
+        public async Task<bool> IsFollowingAsync(string followerUserId, string followingUserId)
         {
-            return _context.Follows.AnyAsync(f =>
+            await using PaaPindenContext context = await _contextFactory.CreateDbContextAsync();
+            return await context.Follows.AnyAsync(f =>
                 f.FollowerUserId == followerUserId && f.FollowingUserId == followingUserId);
         }
 
-        public Task<int> GetFollowersCountAsync(string userId)
+        public async Task<int> GetFollowersCountAsync(string userId)
         {
-            return _context.Follows.CountAsync(f => f.FollowingUserId == userId);
+            await using PaaPindenContext context = await _contextFactory.CreateDbContextAsync();
+            return await context.Follows.CountAsync(f => f.FollowingUserId == userId);
         }
 
-        public Task<int> GetFollowingCountAsync(string userId)
+        public async Task<int> GetFollowingCountAsync(string userId)
         {
-            return _context.Follows.CountAsync(f => f.FollowerUserId == userId);
+            await using PaaPindenContext context = await _contextFactory.CreateDbContextAsync();
+            return await context.Follows.CountAsync(f => f.FollowerUserId == userId);
+        }
+
+        public async Task<List<string>> GetFollowingUserIdsAsync(string userId)
+        {
+            await using PaaPindenContext context = await _contextFactory.CreateDbContextAsync();
+            return await context.Follows
+                .Where(f => f.FollowerUserId == userId)
+                .Select(f => f.FollowingUserId)
+                .ToListAsync();
         }
     }
 }

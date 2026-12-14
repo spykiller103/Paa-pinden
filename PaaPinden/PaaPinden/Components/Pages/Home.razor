@@ -1,7 +1,10 @@
 ﻿@page "/"
+@rendermode InteractiveServer
 @using PaaPinden.Components.Controls
 
 @inject IPostService postService
+@inject ICurrentUserService currentUserService
+@inject IFollowService followService
 
 <PageTitle>Home</PageTitle>
 
@@ -13,15 +16,41 @@
 @foreach (PostDTO post in posts)
 {
     <div class="feed-wrapper">
-        <Post Posting="@post" />
+        <Post Posting="@post"
+              IsFollowing="@IsFollowing(post.ApplicationUserId)"
+              OnFollowingChanged="@(following => OnFollowingChanged(post.ApplicationUserId, following))" />
     </div>
 }
 
 @code {
     private List<PostDTO> posts = new List<PostDTO>();
+    private HashSet<string> followedUserIds = new();
 
     protected override async Task OnInitializedAsync()
     {
+        string? currentUserId = await currentUserService.GetUserIdAsync();
+        if (currentUserId is not null)
+        {
+            followedUserIds = (await followService.GetFollowingUserIdsAsync(currentUserId)).ToHashSet();
+        }
+
         posts = await postService.GetAllPosts();
+    }
+
+    private bool IsFollowing(string userId)
+    {
+        return followedUserIds.Contains(userId);
+    }
+
+    private void OnFollowingChanged(string userId, bool isFollowing)
+    {
+        if (isFollowing)
+        {
+            followedUserIds.Add(userId);
+        }
+        else
+        {
+            followedUserIds.Remove(userId);
+        }
     }
 }

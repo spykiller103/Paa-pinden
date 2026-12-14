@@ -1,6 +1,4 @@
-﻿@rendermode InteractiveServer
-
-@inject ICurrentUserService currentUserService
+﻿@inject ICurrentUserService currentUserService
 @inject IFollowService followService
 @inject IUserService userService
 @inject IPindService pindService
@@ -23,7 +21,7 @@
             @if (currentUserId != Posting.ApplicationUserId)
             {
                 <button @onclick="ToggleFollowAsync" class="follow-btn" disabled="@isUpdatingFollow">
-                    @(Following ? "Unfollow" : "Follow")
+                    @(isFollowing ? "Unfollow" : "Follow")
                 </button>
             }
         </div>
@@ -76,7 +74,13 @@
     private ApplicationUser? PostingUser { get; set; }
     private string? currentUserId;
 
-    private bool Following { get; set; }
+    [Parameter]
+    public bool? IsFollowing { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> OnFollowingChanged { get; set; }
+
+    private bool isFollowing;
     private bool isUpdatingFollow;
 
 
@@ -88,9 +92,17 @@
         PostingUser = await userService.GetUserByIdAsync(Posting.ApplicationUserId);
         currentUserId = await currentUserService.GetUserIdAsync();
 
-        if (currentUserId is not null)
+        if (currentUserId is not null && !IsFollowing.HasValue)
         {
-            Following = await followService.IsFollowingAsync(currentUserId, Posting.ApplicationUserId);
+            isFollowing = await followService.IsFollowingAsync(currentUserId, Posting.ApplicationUserId);
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (IsFollowing.HasValue)
+        {
+            isFollowing = IsFollowing.Value;
         }
     }
 
@@ -101,19 +113,26 @@
             return;
         }
 
+        bool previousFollowing = isFollowing;
+        isFollowing = !isFollowing;
         isUpdatingFollow = true;
         try
         {
-            if (Following)
-            {
-                await followService.UnfollowAsync(currentUserId, Posting.ApplicationUserId);
-            }
-            else
+            if (isFollowing)
             {
                 await followService.FollowAsync(currentUserId, Posting.ApplicationUserId);
             }
+            else
+            {
+                await followService.UnfollowAsync(currentUserId, Posting.ApplicationUserId);
+            }
 
-            Following = !Following;
+            await OnFollowingChanged.InvokeAsync(isFollowing);
+        }
+        catch
+        {
+            isFollowing = previousFollowing;
+            throw;
         }
         finally
         {

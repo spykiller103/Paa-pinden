@@ -18,7 +18,7 @@ namespace PaaPinden
             var builder = WebApplication.CreateBuilder(args);
             var connectionString = builder.Configuration.GetConnectionString("Default") ?? throw new InvalidOperationException("Connection string 'PaaPindenContext' not found.");
 
-            builder.Services.AddDbContext<PaaPindenContext>(options => options.UseSqlServer(connectionString));
+            builder.Services.AddDbContextFactory<PaaPindenContext>(options => options.UseSqlServer(connectionString));
 
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 

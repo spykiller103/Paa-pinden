@@ -100,7 +100,7 @@ namespace PaaPindenUnitTest
             context.Users.AddRange(follower, userToFollow);
             await context.SaveChangesAsync();
 
-            FollowRepo followRepo = new(context);
+            FollowRepo followRepo = new(new TestDbContextFactory(options));
 
             await followRepo.AddFollowAsync(follower, userToFollow);
             await followRepo.AddFollowAsync(follower, userToFollow);
@@ -116,6 +116,26 @@ namespace PaaPindenUnitTest
 
             Assert.AreEqual(0, await context.Follows.CountAsync());
             Assert.IsFalse(await followRepo.IsFollowingAsync(follower.Id, userToFollow.Id));
+        }
+
+        private sealed class TestDbContextFactory : IDbContextFactory<PaaPindenContext>
+        {
+            private readonly DbContextOptions<PaaPindenContext> options;
+
+            public TestDbContextFactory(DbContextOptions<PaaPindenContext> options)
+            {
+                this.options = options;
+            }
+
+            public PaaPindenContext CreateDbContext()
+            {
+                return new PaaPindenContext(options);
+            }
+
+            public Task<PaaPindenContext> CreateDbContextAsync(CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(new PaaPindenContext(options));
+            }
         }
     }
 }

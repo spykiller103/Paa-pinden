@@ -9,6 +9,7 @@ namespace PaaPinden.Service
         Task<bool> IsFollowingAsync(string userId, string userToFollowId);
         Task<int> GetFollowersCountAsync(string userId);
         Task<int> GetFollowingCountAsync(string userId);
+        Task<List<string>> GetFollowingUserIdsAsync(string userId);
 
     }
 }

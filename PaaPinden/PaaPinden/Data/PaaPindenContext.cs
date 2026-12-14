@@ -7,7 +7,7 @@ namespace PaaPinden.Data
     public class PaaPindenContext : IdentityDbContext<ApplicationUser>
     {
         public DbSet<Comment> Comments { get; set; }
-        public DbSet<DiagramTool> DiagramTools { get; set; }
+        public DbSet<Message> Messages { get; set; }
         public DbSet<Project> Projects { get; set; }
         public DbSet<Pind> Pinds { get; set; }
         public DbSet<Recipe> Recipes { get; set; }
@@ -32,6 +32,21 @@ namespace PaaPinden.Data
                 .HasMany(p => p.LikedBy)
                 .WithMany(u => u.LikedPinds)
                 .UsingEntity(j => j.ToTable("PindLikes"));
+
+            builder.Entity<Message>()
+                .HasOne(m => m.Sender)
+                 .WithMany(m => m.SentMessages)
+                .HasForeignKey(m => m.SenderId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+
+            builder.Entity<Message>()
+             .HasOne(m => m.Receiver)
+             .WithMany(m => m.ReceivedMessages)
+             .HasForeignKey(m => m.ReceiverId)
+              .OnDelete(DeleteBehavior.NoAction);
+
+
 
             builder.Entity<Recipe>()
                 .HasMany(r => r.Comments)
@@ -68,12 +83,6 @@ namespace PaaPinden.Data
                 .WithMany(f => f.Followers)
                 .HasForeignKey(f => f.FollowingUserId)
                 .OnDelete(DeleteBehavior.NoAction);
-
-            builder.Entity<DiagramTool>()
-                .HasMany(d => d.Projects)
-                .WithOne(p => p.DiagramTool)
-                .HasForeignKey(p => p.DiagramToolId)
-                .IsRequired(false);
 
             builder.Entity<Project>()
                 .HasOne(p => p.ApplicationUser)

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
 using PaaPinden.Components;
@@ -6,7 +6,9 @@ using PaaPinden.Components.Account;
 using PaaPinden.Data;
 using PaaPinden.Persistence;
 using PaaPinden.Service;
+using PaaPinden.Hubs;
 
+using Radzen;
 namespace PaaPinden
 {
     public class Program
@@ -21,8 +23,8 @@ namespace PaaPinden
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
             // Add services to the container.
-            builder.Services.AddRazorComponents()
-                .AddInteractiveServerComponents();
+            builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+            builder.Services.AddRadzenComponents();
 
             builder.Services.AddCascadingAuthenticationState();
 
@@ -40,6 +42,8 @@ namespace PaaPinden
             builder.Services.AddScoped<IFollowService, FollowService>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IPostService, PostService>();
+            builder.Services.AddScoped<IMessageRepo, MessageRepo>();
+            builder.Services.AddScoped<IMessageService, MessageService>();
             builder.Services.AddMudServices();
             builder.Services.AddSignalR();
 
@@ -62,6 +66,8 @@ namespace PaaPinden
     .AddDefaultTokenProviders();
 
             builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+            builder.Services.AddScoped<IProjectRepo, ProjectRepo>();
+            builder.Services.AddScoped<ProjectService>();
 
             var app = builder.Build();
 
@@ -91,7 +97,7 @@ namespace PaaPinden
                 .AddInteractiveServerRenderMode();
 
             app.MapAdditionalIdentityEndpoints();
-            app.MapHub<ChatHub>("/messages");
+            app.MapHub<ChatHub>("/chathub");
             app.Run();
         }
     }

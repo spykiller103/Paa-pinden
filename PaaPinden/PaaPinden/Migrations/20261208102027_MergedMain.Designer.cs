@@ -12,8 +12,8 @@ using PaaPinden.Data;
 namespace PaaPinden.Migrations
 {
     [DbContext(typeof(PaaPindenContext))]
-    [Migration("20261203132459_RecipeAndApplicationUser")]
-    partial class RecipeAndApplicationUser
+    [Migration("20261208102027_MergedMain")]
+    partial class MergedMain
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -319,38 +319,6 @@ namespace PaaPinden.Migrations
                     b.ToTable("Comments");
                 });
 
-            modelBuilder.Entity("PaaPinden.Models.DiagramTool", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("Cells")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Columns")
-                        .HasColumnType("int");
-
-                    b.Property<int>("LockedCells")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Rows")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("UsedCells")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("DiagramTools");
-                });
-
             modelBuilder.Entity("PaaPinden.Models.Follow", b =>
                 {
                     b.Property<int>("Id")
@@ -374,6 +342,38 @@ namespace PaaPinden.Migrations
                     b.HasIndex("FollowingUserId");
 
                     b.ToTable("Follows");
+                });
+
+            modelBuilder.Entity("PaaPinden.Models.Message", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ReceiverId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("SenderId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReceiverId");
+
+                    b.HasIndex("SenderId");
+
+                    b.ToTable("Messages");
                 });
 
             modelBuilder.Entity("PaaPinden.Models.Pind", b =>
@@ -424,8 +424,9 @@ namespace PaaPinden.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("DiagramToolId")
-                        .HasColumnType("int");
+                    b.Property<string>("GridColorsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -434,8 +435,6 @@ namespace PaaPinden.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ApplicationUserId");
-
-                    b.HasIndex("DiagramToolId");
 
                     b.ToTable("Projects");
                 });
@@ -656,6 +655,25 @@ namespace PaaPinden.Migrations
                     b.Navigation("Following");
                 });
 
+            modelBuilder.Entity("PaaPinden.Models.Message", b =>
+                {
+                    b.HasOne("PaaPinden.Data.ApplicationUser", "Receiver")
+                        .WithMany("ReceivedMessages")
+                        .HasForeignKey("ReceiverId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("PaaPinden.Data.ApplicationUser", "Sender")
+                        .WithMany("SentMessages")
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Receiver");
+
+                    b.Navigation("Sender");
+                });
+
             modelBuilder.Entity("PaaPinden.Models.Pind", b =>
                 {
                     b.HasOne("PaaPinden.Data.ApplicationUser", "ApplicationUser")
@@ -675,13 +693,7 @@ namespace PaaPinden.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("PaaPinden.Models.DiagramTool", "DiagramTool")
-                        .WithMany("Projects")
-                        .HasForeignKey("DiagramToolId");
-
                     b.Navigation("ApplicationUser");
-
-                    b.Navigation("DiagramTool");
                 });
 
             modelBuilder.Entity("PaaPinden.Models.Recipe", b =>
@@ -707,12 +719,11 @@ namespace PaaPinden.Migrations
 
                     b.Navigation("Projects");
 
-                    b.Navigation("Recipes");
-                });
+                    b.Navigation("ReceivedMessages");
 
-            modelBuilder.Entity("PaaPinden.Models.DiagramTool", b =>
-                {
-                    b.Navigation("Projects");
+                    b.Navigation("Recipes");
+
+                    b.Navigation("SentMessages");
                 });
 
             modelBuilder.Entity("PaaPinden.Models.Pind", b =>

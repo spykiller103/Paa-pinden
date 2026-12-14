@@ -1,0 +1,78 @@
+﻿using Microsoft.EntityFrameworkCore;
+using PaaPinden.Data;
+using PaaPinden.Models;
+using PaaPinden.Persistence;
+
+namespace PaaPindenUnitTest
+{
+    [TestClass]
+    public sealed class Test1
+    {
+        [TestMethod]
+        public async Task CreateProject_SavesProjectToDatabase()
+        {
+            // Arrange
+            DbContextOptions<PaaPindenContext> options = new DbContextOptionsBuilder<PaaPindenContext>()
+                .UseInMemoryDatabase($"ProjectTest-{Guid.NewGuid()}")
+                .Options;
+            ProjectRepo projectRepo = new(options);
+            string[,] cells =
+            {
+                { "red", "blue" },
+                { "green", "yellow" }
+            };
+
+            // Act
+            await projectRepo.CreateProjectAsync(
+                "Test project",
+                "Cotton yarn",
+                "4 mm",
+                "test-user-id",
+                cells);
+
+            // Assert
+            await using PaaPindenContext context = new(options);
+            Project? savedProject = await context.Projects.SingleOrDefaultAsync();
+
+            Assert.IsNotNull(savedProject);
+            Assert.AreEqual("Test project", savedProject.Name);
+            Assert.AreEqual("Cotton yarn, pinde 4 mm", savedProject.Description);
+            Assert.AreEqual("test-user-id", savedProject.ApplicationUserId);
+            StringAssert.Contains(savedProject.GridColorsJson, "red");
+            StringAssert.Contains(savedProject.GridColorsJson, "yellow");
+        }
+
+        [TestMethod]
+        public async Task CreatePind_SavesPindToDatabase()
+        {
+            // Arrange
+            DbContextOptions<PaaPindenContext> options = new DbContextOptionsBuilder<PaaPindenContext>()
+                .UseInMemoryDatabase($"PindTest-{Guid.NewGuid()}")
+                .Options;
+
+            await using PaaPindenContext context = new(options);
+            PindRepo pindRepo = new(context);
+            Pind pind = new()
+            {
+                MediaPath = "posts/test-image.jpg",
+                Description = "Test pind",
+                PostDate = DateTime.UtcNow,
+                ApplicationUserId = "test-user-id"
+            };
+
+            // Act
+            Pind savedPind = await pindRepo.CreatePindAsync(pind);
+
+            // Assert
+            Pind? pindFromDatabase = await context.Pinds.SingleOrDefaultAsync();
+
+            Assert.IsNotNull(pindFromDatabase);
+            Assert.AreEqual(savedPind.Id, pindFromDatabase.Id);
+            Assert.AreEqual("posts/test-image.jpg", pindFromDatabase.MediaPath);
+            Assert.AreEqual("Test pind", pindFromDatabase.Description);
+            Assert.AreEqual(PostCategory.Pind, pindFromDatabase.PostCategory);
+            Assert.AreEqual("test-user-id", pindFromDatabase.ApplicationUserId);
+            Assert.AreEqual(pind.PostDate, pindFromDatabase.PostDate);
+        }
+    }
+}

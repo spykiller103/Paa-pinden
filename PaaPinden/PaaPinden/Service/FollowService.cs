@@ -24,9 +24,18 @@ namespace PaaPinden.Service
 
             await _followRepo.AddFollowAsync(currentUser, userToFollow);
         }
-        public Task UnfollowAsync(ApplicationUser user, ApplicationUser userToUnfollow)
+
+        public async Task UnfollowAsync(string currentUserId, string userToUnfollowId)
         {
-            throw new NotImplementedException();
+            ApplicationUser currentUser = await _userRepo.GetUserByIdAsync(currentUserId);
+            ApplicationUser userToUnfollow = await _userRepo.GetUserByIdAsync(userToUnfollowId);
+
+            await _followRepo.RemoveFollowAsync(currentUser, userToUnfollow);
+        }
+
+        public Task<bool> IsFollowingAsync(string userId, string userToFollowId)
+        {
+            return _followRepo.IsFollowingAsync(userId, userToFollowId);
         }
     }
 }

@@ -20,7 +20,12 @@
                 </div>
             </div>
 
-            <button @onclick="Follow" class="follow-btn">Følg</button>
+            @if (currentUserId != Posting.ApplicationUserId)
+            {
+                <button @onclick="ToggleFollowAsync" class="follow-btn" disabled="@isUpdatingFollow">
+                    @(Following ? "Unfollow" : "Follow")
+                </button>
+            }
         </div>
     }
 
@@ -65,6 +70,7 @@
     private string? currentUserId;
 
     private bool Following { get; set; }
+    private bool isUpdatingFollow;
 
 
     private bool IsLiked => Posting.LikedBy.Contains(currentUserId);
@@ -74,14 +80,38 @@
     {
         PostingUser = await userService.GetUserByIdAsync(Posting.ApplicationUserId);
         currentUserId = await currentUserService.GetUserIdAsync();
+
+        if (currentUserId is not null)
+        {
+            Following = await followService.IsFollowingAsync(currentUserId, Posting.ApplicationUserId);
+        }
     }
 
-    private async Task Follow()
+    private async Task ToggleFollowAsync()
     {
-        string? currentUserId = await currentUserService.GetUserIdAsync();
+        if (currentUserId is null || currentUserId == Posting.ApplicationUserId || isUpdatingFollow)
+        {
+            return;
+        }
 
-        if (currentUserId != null)
-            await followService.FollowAsync(currentUserId, Posting.ApplicationUserId);
+        isUpdatingFollow = true;
+        try
+        {
+            if (Following)
+            {
+                await followService.UnfollowAsync(currentUserId, Posting.ApplicationUserId);
+            }
+            else
+            {
+                await followService.FollowAsync(currentUserId, Posting.ApplicationUserId);
+            }
+
+            Following = !Following;
+        }
+        finally
+        {
+            isUpdatingFollow = false;
+        }
     }
 
     public async Task ToggleLikeAsync()

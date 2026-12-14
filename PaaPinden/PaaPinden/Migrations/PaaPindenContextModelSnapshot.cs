@@ -334,9 +334,10 @@ namespace PaaPinden.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FollowerUserId");
-
                     b.HasIndex("FollowingUserId");
+
+                    b.HasIndex("FollowerUserId", "FollowingUserId")
+                        .IsUnique();
 
                     b.ToTable("Follows");
                 });

@@ -8,5 +8,6 @@ namespace PaaPinden.Persistence
         Task<List<ApplicationUser>> GetFollowingAsync(ApplicationUser user);
         Task AddFollowAsync(ApplicationUser user, ApplicationUser userToFollow);
         Task RemoveFollowAsync(ApplicationUser user, ApplicationUser userToUnfollow);
+        Task<bool> IsFollowingAsync(string followerUserId, string followingUserId);
     }
 }

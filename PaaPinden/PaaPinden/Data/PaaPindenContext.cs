@@ -84,6 +84,10 @@ namespace PaaPinden.Data
                 .HasForeignKey(f => f.FollowingUserId)
                 .OnDelete(DeleteBehavior.NoAction);
 
+            builder.Entity<Follow>()
+                .HasIndex(f => new { f.FollowerUserId, f.FollowingUserId })
+                .IsUnique();
+
             builder.Entity<Project>()
                 .HasOne(p => p.ApplicationUser)
                 .WithMany(a => a.Projects)

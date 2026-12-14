@@ -74,5 +74,44 @@ namespace PaaPindenUnitTest
             Assert.AreEqual("test-user-id", pindFromDatabase.ApplicationUserId);
             Assert.AreEqual(pind.PostDate, pindFromDatabase.PostDate);
         }
+
+        [TestMethod]
+        public async Task Follow_IsNotDuplicated_AndCanBeRemoved()
+        {
+            DbContextOptions<PaaPindenContext> options = new DbContextOptionsBuilder<PaaPindenContext>()
+                .UseInMemoryDatabase($"FollowTest-{Guid.NewGuid()}")
+                .Options;
+
+            await using PaaPindenContext context = new(options);
+            ApplicationUser follower = new()
+            {
+                Id = "follower-id",
+                UserName = "follower",
+                FirstName = "Test",
+                LastName = "Follower"
+            };
+            ApplicationUser userToFollow = new()
+            {
+                Id = "following-id",
+                UserName = "following",
+                FirstName = "Test",
+                LastName = "Following"
+            };
+            context.Users.AddRange(follower, userToFollow);
+            await context.SaveChangesAsync();
+
+            FollowRepo followRepo = new(context);
+
+            await followRepo.AddFollowAsync(follower, userToFollow);
+            await followRepo.AddFollowAsync(follower, userToFollow);
+
+            Assert.AreEqual(1, await context.Follows.CountAsync());
+            Assert.IsTrue(await followRepo.IsFollowingAsync(follower.Id, userToFollow.Id));
+
+            await followRepo.RemoveFollowAsync(follower, userToFollow);
+
+            Assert.AreEqual(0, await context.Follows.CountAsync());
+            Assert.IsFalse(await followRepo.IsFollowingAsync(follower.Id, userToFollow.Id));
+        }
     }
 }

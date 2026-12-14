@@ -9,28 +9,31 @@ namespace PaaPinden.Service
         private readonly ICurrentUserService _currentUser;
         private readonly IFileUploadService _fileUpload;
         private readonly IRecipeRepo _recipeRepo;
+        private readonly IProjectRepo _projectRepo;
 
-        public RecipeService(ICurrentUserService currentUser, IFileUploadService fileUpload, IRecipeRepo recipeRepo)
+        public RecipeService(ICurrentUserService currentUser, IFileUploadService fileUpload, IRecipeRepo recipeRepo, IProjectRepo projectRepo)
         {
             _currentUser = currentUser;
             _fileUpload = fileUpload;
             _recipeRepo = recipeRepo;
+            _projectRepo = projectRepo;
         }
-
 
         public async Task CreateRecipeAsync(RecipeDTO dto)
         {
             string? userId = await _currentUser.GetUserIdAsync() ?? throw new UnauthorizedAccessException("Du skal være logget ind.");
 
-            string mediaPath = await _fileUpload.SaveFileAsync(dto.MediaType, PostCategory.Recipe);
+            if (dto.ProjectId is null)
+                throw new ArgumentException("Du skal vælge et projekt.");
 
-            //DER SKAL TILFØJES MANGE FLERE ATTRIBUTTER HER TIL RECIPE VIGTIGT!!!!
-            //
-            //
+            string mediaPath = await _fileUpload.SaveFileAsync(dto.MediaType!, PostCategory.Recipe);
+
             Recipe recipe = new Recipe
             {
                 MediaPath = mediaPath,
                 Description = dto.Description,
+                TimeUsage = dto.TimeUsage,
+                KnittingNeedleSize = dto.KnittingNeedleSize,
                 PostDate = DateTime.Now,
                 ApplicationUserId = userId,
             };
@@ -57,15 +60,12 @@ namespace PaaPinden.Service
             return await _recipeRepo.GetRecipeByIdAsync(recipeId);
         }
 
-
-
         public async Task ToggleLikeAsync(int recipeId)
         {
             string? userId = await _currentUser.GetUserIdAsync() ?? throw new UnauthorizedAccessException("Du skal være logget ind.");
 
             await _recipeRepo.ToggleLikeAsync(recipeId, userId);
         }
-
 
         public async Task AddCommentAsync(int recipeId, string text)
         {

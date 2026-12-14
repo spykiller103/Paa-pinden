@@ -12,15 +12,15 @@ using PaaPinden.Data;
 namespace PaaPinden.Migrations
 {
     [DbContext(typeof(PaaPindenContext))]
-    [Migration("20261208102027_MergedMain")]
-    partial class MergedMain
+    [Migration("20261214095624_init")]
+    partial class init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);

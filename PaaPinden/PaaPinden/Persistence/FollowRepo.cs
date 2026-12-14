@@ -60,5 +60,15 @@ namespace PaaPinden.Persistence
             return _context.Follows.AnyAsync(f =>
                 f.FollowerUserId == followerUserId && f.FollowingUserId == followingUserId);
         }
+
+        public Task<int> GetFollowersCountAsync(string userId)
+        {
+            return _context.Follows.CountAsync(f => f.FollowingUserId == userId);
+        }
+
+        public Task<int> GetFollowingCountAsync(string userId)
+        {
+            return _context.Follows.CountAsync(f => f.FollowerUserId == userId);
+        }
     }
 }

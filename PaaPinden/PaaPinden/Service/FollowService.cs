@@ -37,5 +37,15 @@ namespace PaaPinden.Service
         {
             return _followRepo.IsFollowingAsync(userId, userToFollowId);
         }
+
+        public Task<int> GetFollowersCountAsync(string userId)
+        {
+            return _followRepo.GetFollowersCountAsync(userId);
+        }
+
+        public Task<int> GetFollowingCountAsync(string userId)
+        {
+            return _followRepo.GetFollowingCountAsync(userId);
+        }
     }
 }

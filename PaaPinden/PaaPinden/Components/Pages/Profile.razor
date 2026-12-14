@@ -1,5 +1,8 @@
 ﻿@page "/profile"
+@page "/profile/{PostId:int}"
 @rendermode InteractiveServer
+
+@using PaaPinden.Components.Controls
 
 @inject NavigationManager NavigationManager
 @inject ICurrentUserService currentUserService
@@ -10,7 +13,6 @@
 {
     <div class="profile-wrapper">
 
-        
         <div class="profile-card">
             <div class="profile-top">
                 <img src="@currentUser.ProfilePicture" alt="Profilbillede" class="profile-avatar" />
@@ -22,20 +24,22 @@
                     </div>
                 </div>
 
-                <button class="edit-profile-btn" @onclick="GoToEditProfile">Rediger profil</button>
+                <button class="edit-profile-btn" @onclick="GoToEditProfile">
+                    Rediger profil
+                </button>
             </div>
-
-
 
             <div class="profile-stats">
                 <div class="stat-item">
                     <span class="stat-number">@posts.Count</span>
                     <span class="stat-label">Opslag</span>
                 </div>
+
                 <div class="stat-item">
                     <span class="stat-number">10</span>
                     <span class="stat-label">Følgere</span>
                 </div>
+
                 <div class="stat-item">
                     <span class="stat-number">20</span>
                     <span class="stat-label">Følger</span>
@@ -43,40 +47,61 @@
             </div>
         </div>
 
-
         @if (posts.Any())
         {
             <div class="profile-posts-grid">
                 @foreach (PostDTO post in posts)
                 {
-                    <div class="profile-grid-item">
+                    <a href="/profile/@post.Id" class="profile-grid-item">
                         <img src="@post.MediaPath" alt="@post.Description" />
-                    </div>
+                    </a>
                 }
             </div>
         }
+        else
+        {
+            <p class="no-posts-text">Ingen pinde endnu.</p>
+        }
 
     </div>
+
+    @if (SelectedPost is not null)
+    {
+        <div class="post-modal-backdrop" @onclick='() => NavigationManager.NavigateTo("/profile")'>
+            <div class="post-modal-content" @onclick:stopPropagation="true">
+                <a href="/profile" class="post-modal-close">&times;</a>
+
+                <Post Posting="@SelectedPost" />
+            </div>
+        </div>
+    }
 }
 
 @code {
+    [Parameter]
+    public int? PostId { get; set; }
+
     private ApplicationUser? currentUser;
     private List<PostDTO> posts = new();
 
+    private PostDTO? SelectedPost =>
+        posts.FirstOrDefault(p => p.Id == PostId);
+
     protected override async Task OnInitializedAsync()
     {
-        string? currentUserId = await currentUserService.GetUserIdAsync();
+        var userId = await currentUserService.GetUserIdAsync();
 
-        if (!string.IsNullOrEmpty(currentUserId))
-        {
-            currentUser = await userService.GetUserByIdAsync(currentUserId);
+        if (string.IsNullOrEmpty(userId))
+            return;
 
-            List<PostDTO> allPosts = await postService.GetAllPosts();
-            posts = allPosts
-                .Where(p => p.ApplicationUserId == currentUserId)
-                .OrderByDescending(p => p.PostDate)
-                .ToList();
-        }
+        currentUser = await userService.GetUserByIdAsync(userId);
+
+        var allPosts = await postService.GetAllPosts();
+
+        posts = allPosts
+            .Where(p => p.ApplicationUserId == userId)
+            .OrderByDescending(p => p.PostDate)
+            .ToList();
     }
 
     private void GoToEditProfile()

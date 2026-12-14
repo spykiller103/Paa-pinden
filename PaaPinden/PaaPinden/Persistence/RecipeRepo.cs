@@ -13,24 +13,44 @@ namespace PaaPinden.Persistence
             _context = context;
         }
 
-        public Task CreateRecipeAsync(Recipe recipe)
+        public async Task<Recipe> CreateRecipeAsync(Recipe recipe)
         {
-            throw new NotImplementedException();
+            await _context.Recipes.AddAsync(recipe);
+            await _context.SaveChangesAsync();
+
+            return recipe;
         }
 
-        public Task DeleteRecipeAsync(int recipeId)
+        public async Task DeleteRecipeAsync(int recipeId)
         {
-            throw new NotImplementedException();
+            Recipe? recipe = await _context.Recipes.FindAsync(recipeId);
+
+            if (recipe != null)
+            {
+                _context.Recipes.Remove(recipe);
+                await _context.SaveChangesAsync();
+            }
         }
 
-        public Task<List<Recipe>> GetAllRecipesAsync()
+        public async Task<List<Recipe>> GetAllRecipesAsync()
         {
-            throw new NotImplementedException();
+            return await _context.Recipes
+                .Include(p => p.ApplicationUser)
+                .Include(p => p.LikedBy)
+                .Include(p => p.Comments)
+                .ThenInclude(c => c.ApplicationUser)
+                .OrderByDescending(p => p.PostDate)
+                 .ToListAsync();
         }
 
-        public Task<Recipe> GetRecipeByIdAsync(int id)
+        public async Task<Recipe> GetRecipeByIdAsync(int id)
         {
-            throw new NotImplementedException();
+            return await _context.Recipes
+                .Include(p => p.ApplicationUser)
+                .Include(p => p.LikedBy)
+                .Include(p => p.Comments)
+                .ThenInclude(c => c.ApplicationUser)
+                .FirstOrDefaultAsync(p => p.Id == id);
         }
 
         public async Task ToggleLikeAsync(int recipeId, string userId)
